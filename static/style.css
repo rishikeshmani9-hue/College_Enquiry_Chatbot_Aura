@@ -30,20 +30,19 @@ body {
     background-size: cover;
     background-position: center;
     background-repeat: no-repeat;
+    filter: contrast(1.06) saturate(1.08);
     opacity: 0;
-    transform: scale(1.04);
     transition: opacity 1.5s ease-in-out, transform 7s ease-out;
 }
 
 .bg-slide.active {
     opacity: 1;
-    transform: scale(1);
 }
 
 .bg-overlay {
     position: absolute;
     inset: 0;
-    background: rgba(15, 23, 42, 0.28);
+    background: radial-gradient(circle at center, rgba(15, 23, 42, 0.18) 0%, rgba(15, 23, 42, 0.58) 100%);
 }
 
 .chat-wrapper {
