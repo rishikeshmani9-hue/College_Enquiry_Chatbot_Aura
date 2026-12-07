@@ -44,14 +44,10 @@ aiImgPreset.addEventListener("click", () => {
     userInput.focus();
 });
 
+const initialWelcomeHTML = chatBox.innerHTML.trim();
+
 clearChatBtn.addEventListener("click", () => {
-    chatBox.innerHTML = `
-        <div class="message bot-message">
-            <div class="bubble">
-                Conversation cleared. Tap <strong>Menu</strong> above or choose a quick topic below to continue.
-            </div>
-        </div>
-    `;
+    chatBox.innerHTML = initialWelcomeHTML;
     menuDrawer.classList.add("hidden");
 });
 
