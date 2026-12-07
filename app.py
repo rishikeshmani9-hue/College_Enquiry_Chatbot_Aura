@@ -71,8 +71,7 @@ HELP_TEXT = (
     "• Facilities: \"What lab and library facilities exist?\"\n"
     "• Contact & Location: \"Contact number, email, or location?\"\n"
     "• Creator Info: \"Who created you?\"\n"
-    "• Campus Photo: Type \"image\" to view our college building\n"
-    "• AI Image Generator: Type \"create image of a bird\" or \"generate a robotics lab\""
+    "• AI Image Generator: \"Generate a futuristic robotics lab\""
 )
 
 
@@ -83,7 +82,7 @@ def get_offline_response(message: str) -> str:
         return CREATOR_CREDIT
 
     if any(w in msg for w in ["hi", "hello", "hey", "good morning", "good afternoon"]):
-        return f"Hello! 👋 Welcome to AURA, the assistant for {COLLEGE_NAME}. Type 'help' to see what I can answer!"
+        return f"Hello! 👋 Welcome to AURA, the assistant for {COLLEGE_NAME}. Tap the Menu button or type 'help' to explore topics!"
 
     if any(w in msg for w in ["course", "branch", "department", "diploma", "year", "semester"]):
         return COLLEGE_INFO["courses"]
@@ -111,7 +110,7 @@ def get_offline_response(message: str) -> str:
 
     return (
         "⚡ I'm currently running in Offline Mode and didn't recognize that exact topic. "
-        "Type 'help' to see supported college topics, or call the office at 0480-2720746."
+        "Tap the Menu button to see supported college topics, or call the office at 0480-2720746."
     )
 
 
@@ -169,22 +168,9 @@ def ask_gemini_online(user_message: str, history: list) -> str | None:
     return None
 
 
-def generate_ai_image(prompt: str) -> str | None:
-    try:
-        encoded_prompt = urllib.parse.quote(prompt)
-        url = f"https://image.pollinations.ai/prompt/{encoded_prompt}?width=512&height=512&nologo=true"
-        res = requests.get(url, timeout=25)
-        if res.status_code == 200 and res.headers.get("Content-Type", "").startswith("image/"):
-            os.makedirs("static/generated", exist_ok=True)
-            filename = f"gen_{int(time.time())}.jpg"
-            filepath = os.path.join("static", "generated", filename)
-            with open(filepath, "wb") as f:
-                f.write(res.content)
-            return f"/static/generated/{filename}"
-    except Exception:
-        pass
-
-    return None
+def generate_ai_image(prompt: str) -> str:
+    encoded_prompt = urllib.parse.quote(prompt)
+    return f"https://image.pollinations.ai/prompt/{encoded_prompt}?width=512&height=512&nologo=true&seed={int(time.time())}"
 
 
 @app.route("/")
@@ -206,36 +192,20 @@ def chat():
     if lower_msg in ["help", "commands", "menu"]:
         return jsonify({"reply": HELP_TEXT, "mode": "offline"})
 
-    # Instant Creator Credit trigger (works both Online & Offline)
     if any(w in lower_msg for w in ["who created", "who made", "creator", "who developed", "who built"]):
         return jsonify({"reply": CREATOR_CREDIT, "mode": "offline"})
 
-    # AI Image Generation trigger
     for prefix in ("create image of ", "create image ", "generate image of ", "generate ", "draw ", "imagine "):
         if lower_msg.startswith(prefix):
             img_prompt = user_message[len(prefix):].strip()
             if img_prompt:
                 generated_url = generate_ai_image(img_prompt)
-                if generated_url:
-                    return jsonify({
-                        "reply": f"Here is the generated image for: \"{img_prompt}\"",
-                        "image_url": generated_url,
-                        "mode": "online"
-                    })
                 return jsonify({
-                    "reply": "⚡ Image generation couldn't connect right now (check lab internet/firewall). Type 'image' to view our KKMMPTC campus!",
-                    "mode": "offline"
+                    "reply": f"Here is the generated image for: \"{img_prompt}\"",
+                    "image_url": generated_url,
+                    "mode": "online"
                 })
 
-    # Static KKMMPTC Campus Photo trigger
-    if any(k in lower_msg for k in ["image", "photo", "campus image", "college photo"]):
-        return jsonify({
-            "reply": "Here is our K. Karunakaran Memorial Model Polytechnic College campus in Mala:",
-            "image_url": "/static/images.jpeg",
-            "mode": "offline"
-        })
-
-    # Online Gemini Chat
     history = session.get("history", [])
     ai_reply = ask_gemini_online(user_message, history)
 
@@ -245,7 +215,6 @@ def chat():
         session["history"] = history[-8:]
         return jsonify({"reply": ai_reply, "mode": "online"})
 
-    # Offline Rule Engine Fallback
     offline_reply = get_offline_response(user_message)
     return jsonify({"reply": offline_reply, "mode": "offline"})
 

@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AURA — KKMMPTC Assistant</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="chat-wrapper">
+        <header class="chat-header">
+            <div class="header-top">
+                <div class="header-title">
+                    <h1>🎓 AURA</h1>
+                    <p id="status-badge">Offline | Local Rule Engine 🟡</p>
+                </div>
+                <button id="menu-toggle" class="menu-btn" type="button" aria-label="Toggle Menu">☰ Menu</button>
+            </div>
+        </header>
+
+        <nav id="menu-drawer" class="menu-drawer hidden">
+            <p class="menu-label">Quick Topics</p>
+            <div class="menu-grid">
+                <button class="menu-chip" data-query="What courses are offered?">📚 Courses</button>
+                <button class="menu-chip" data-query="How do I apply for admission?">📝 Admissions</button>
+                <button class="menu-chip" data-query="Tell me about fees and scholarships">💰 Fees & e-Grantz</button>
+                <button class="menu-chip" data-query="What is Industry on Campus?">🏭 Industry (IOC)</button>
+                <button class="menu-chip" data-query="Tell me about campus placements">💼 Placements</button>
+                <button class="menu-chip" data-query="What lab and library facilities exist?">🔬 Facilities</button>
+                <button class="menu-chip" data-query="Contact number, email, and location">📍 Contact</button>
+                <button class="menu-chip" data-query="Who created you?">👨‍💻 Creator</button>
+            </div>
+            <div class="menu-actions">
+                <button id="ai-img-preset" class="menu-action-btn" type="button">🎨 Generate AI Image</button>
+                <button id="clear-chat-btn" class="menu-action-btn danger" type="button">🗑️ Clear Chat</button>
+            </div>
+        </nav>
+
+        <main id="chat-box" class="chat-box">
+            <div class="message bot-message">
+                <div class="bubble">
+                    Hello! 👋 Welcome to <strong>AURA</strong>, the Academic Unified Response Assistant for K. Karunakaran Memorial Model Polytechnic College, Mala. Tap <strong>☰ Menu</strong> above or ask me anything!
+                </div>
+            </div>
+        </main>
+
+        <form id="chat-form" class="chat-input-area">
+            <input type="text" id="user-input" placeholder="Type your message..." autocomplete="off" required>
+            <button type="submit" id="send-btn">Send</button>
+        </form>
+    </div>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
+EOF
