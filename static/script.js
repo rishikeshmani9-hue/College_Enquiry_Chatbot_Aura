@@ -68,6 +68,18 @@ function formatBotMarkdown(rawText) {
     safe = safe.replace(/^\s*#{1,6}\s+(.+)$/gm, '<span class="section-pointer"><span class="pointer-arrow">▸</span><strong>$1</strong></span>');
     safe = safe.replace(/^\s*[\*\-]\s+/gm, "• ");
 
+    // 1. Convert Markdown links [Label](https://...) into clickable anchors
+    safe = safe.replace(
+        /\[([^\]]+)\]\((https?:\/\/[^\s<]+)\)/g,
+        '<a class="chat-link" href="$2" target="_blank" rel="noopener noreferrer">$1 <span class="link-arrow">↗</span></a>'
+    );
+
+    // 2. Convert remaining bare http(s) URLs into clickable anchors without grabbing trailing HTML attributes
+    safe = safe.replace(
+        /(^|[\s(>])(https?:\/\/[^\s<]+?)(?=[.,!?;:)]*(?:\s|<|$))/g,
+        '$1<a class="chat-link" href="$2" target="_blank" rel="noopener noreferrer">$2 <span class="link-arrow">↗</span></a>'
+    );
+
     return safe;
 }
 
