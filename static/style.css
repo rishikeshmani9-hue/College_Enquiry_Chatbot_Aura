@@ -43,8 +43,7 @@ body {
 .bg-overlay {
     position: absolute;
     inset: 0;
-    background: linear-gradient(135deg, rgba(15, 23, 42, 0.52), rgba(30, 41, 59, 0.45));
-    backdrop-filter: blur(1.5px);
+    background: rgba(15, 23, 42, 0.28);
 }
 
 .chat-wrapper {
