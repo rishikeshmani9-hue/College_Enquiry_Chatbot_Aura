@@ -31,7 +31,9 @@ body {
     background-position: center;
     background-repeat: no-repeat;
     opacity: 0;
-    filter: contrast(1.06) saturate(1.08);
+    image-rendering: -webkit-optimize-contrast;
+    backface-visibility: hidden;
+    transform: translateZ(0);
     transition: opacity 1.6s ease-in-out;
 }
 
@@ -42,7 +44,7 @@ body {
 .bg-overlay {
     position: absolute;
     inset: 0;
-    background: radial-gradient(circle at center, rgba(9, 13, 22, 0.25) 0%, rgba(9, 13, 22, 0.68) 100%);
+    background: radial-gradient(circle at center, rgba(9, 13, 22, 0.14) 0%, rgba(9, 13, 22, 0.52) 100%);
 }
 
 /* Premium Dark-Frosted Glass Container */
