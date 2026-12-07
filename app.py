@@ -1,3 +1,4 @@
+import base64
 import os
 import time
 import urllib.parse
@@ -12,6 +13,8 @@ app.secret_key = os.getenv("SECRET_KEY", "aura_kkmmptc_secret_2026")
 
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "").strip()
 GEMINI_MODEL = "gemini-3.5-flash-lite"
+CF_ACCOUNT_ID = os.getenv("CF_ACCOUNT_ID", "").strip()
+CF_API_TOKEN = os.getenv("CF_API_TOKEN", "").strip()
 
 COLLEGE_NAME = "K. Karunakaran Memorial Model Polytechnic College (KKMMPTC), Mala"
 CREATOR_CREDIT = "I was created by M Rishikesh Mani with the help of Gemini."
@@ -169,20 +172,24 @@ def ask_gemini_online(user_message: str, history: list) -> str | None:
 
 
 def generate_ai_image(prompt: str) -> str | None:
-    encoded_prompt = urllib.parse.quote(prompt)
-    seed = int(time.time())
-    candidates = [
-        f"https://image.pollinations.ai/prompt/{encoded_prompt}?width=512&height=512&model=flux&nologo=true&seed={seed}",
-        f"https://gen.pollinations.ai/image/{encoded_prompt}?width=512&height=512&model=flux&nologo=true&seed={seed}"
-    ]
-    for url in candidates:
+    if CF_ACCOUNT_ID and CF_API_TOKEN:
+        cf_url = f"https://api.cloudflare.com/client/v4/accounts/{CF_ACCOUNT_ID}/ai/run/@cf/black-forest-labs/flux-1-schnell"
+        headers = {
+            "Authorization": f"Bearer {CF_API_TOKEN}",
+            "Content-Type": "application/json"
+        }
         try:
-            res = requests.get(url, timeout=20)
-            # Pollinations' "Busy right now" placeholder is a tiny static asset (~35-55 KB)
-            if res.status_code == 200 and res.headers.get("Content-Type", "").startswith("image/") and len(res.content) > 65000:
-                return url
+            res = requests.post(cf_url, headers=headers, json={"prompt": prompt, "steps": 4}, timeout=30)
+            if res.status_code == 200:
+                if res.headers.get("Content-Type", "").startswith("image/"):
+                    b64 = base64.b64encode(res.content).decode("utf-8")
+                    return f"data:image/jpeg;base64,{b64}"
+                data = res.json()
+                img_b64 = data.get("result", {}).get("image")
+                if img_b64:
+                    return f"data:image/jpeg;base64,{img_b64}"
         except Exception:
-            continue
+            pass
     return None
 
 @app.route("/")
