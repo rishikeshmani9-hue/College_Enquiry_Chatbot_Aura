@@ -168,10 +168,22 @@ def ask_gemini_online(user_message: str, history: list) -> str | None:
     return None
 
 
-def generate_ai_image(prompt: str) -> str:
+def generate_ai_image(prompt: str) -> str | None:
     encoded_prompt = urllib.parse.quote(prompt)
-    return f"https://image.pollinations.ai/prompt/{encoded_prompt}?width=512&height=512&nologo=true&seed={int(time.time())}"
-
+    seed = int(time.time())
+    candidates = [
+        f"https://image.pollinations.ai/prompt/{encoded_prompt}?width=512&height=512&model=flux&nologo=true&seed={seed}",
+        f"https://gen.pollinations.ai/image/{encoded_prompt}?width=512&height=512&model=flux&nologo=true&seed={seed}"
+    ]
+    for url in candidates:
+        try:
+            res = requests.get(url, timeout=20)
+            # Pollinations' "Busy right now" placeholder is a tiny static asset (~35-55 KB)
+            if res.status_code == 200 and res.headers.get("Content-Type", "").startswith("image/") and len(res.content) > 65000:
+                return url
+        except Exception:
+            continue
+    return None
 
 @app.route("/")
 def index():
@@ -200,10 +212,15 @@ def chat():
             img_prompt = user_message[len(prefix):].strip()
             if img_prompt:
                 generated_url = generate_ai_image(img_prompt)
+                if generated_url:
+                    return jsonify({
+                        "reply": f"Here is the generated image for: \"{img_prompt}\"",
+                        "image_url": generated_url,
+                        "mode": "online"
+                    })
                 return jsonify({
-                    "reply": f"Here is the generated image for: \"{img_prompt}\"",
-                    "image_url": generated_url,
-                    "mode": "online"
+                    "reply": "⚡ The free AI image server is busy right now. Please wait 5 seconds and try again!",
+                    "mode": "offline"
                 })
 
     history = session.get("history", [])
