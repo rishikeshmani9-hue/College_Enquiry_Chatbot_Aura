@@ -62,9 +62,10 @@ function formatBotMarkdown(rawText) {
         .replace(/>/g, "&gt;");
 
     safe = safe.replace(/\*\*\*(.+?)\*\*\*/g, "<strong><em>$1</em></strong>");
+    safe = safe.replace(/^\s*\*\*(.+?)\*\*\s*$/gm, '<span class="section-pointer"><span class="pointer-arrow">▸</span><strong>$1</strong></span>');
     safe = safe.replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
     safe = safe.replace(/(^|\s)\*([^*\n]+?)\*(?=\s|$|[.,!?:;])/g, "$1<em>$2</em>");
-    safe = safe.replace(/^\s*#{1,6}\s+(.+)$/gm, "<strong>$1</strong>");
+    safe = safe.replace(/^\s*#{1,6}\s+(.+)$/gm, '<span class="section-pointer"><span class="pointer-arrow">▸</span><strong>$1</strong></span>');
     safe = safe.replace(/^\s*[\*\-]\s+/gm, "• ");
 
     return safe;

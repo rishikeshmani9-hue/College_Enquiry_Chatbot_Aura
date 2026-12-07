@@ -494,3 +494,23 @@ body {
     object-fit: cover;
     display: block;
 }
+
+/* Custom Arrow Pointer for Key Sections */
+.section-pointer {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    margin-top: 4px;
+    color: #ffffff;
+}
+
+.pointer-arrow {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: #818cf8;
+    font-size: 0.95rem;
+    font-weight: 700;
+    text-shadow: 0 0 10px rgba(129, 140, 248, 0.65);
+    transform: translateY(-0.5px);
+}
