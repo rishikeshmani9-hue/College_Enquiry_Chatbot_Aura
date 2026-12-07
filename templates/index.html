@@ -3,7 +3,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AURA — KKMMPTC Assistant</title>
+    <title>AURA — KKMMPTC AI Assistant</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
@@ -18,43 +21,64 @@
     <div class="chat-wrapper">
         <header class="chat-header">
             <div class="header-top">
-                <div class="header-title">
-                    <h1>🎓 AURA</h1>
-                    <p id="status-badge">Offline | Local Rule Engine 🟡</p>
+                <div class="brand-group">
+                    <div class="brand-avatar">✦</div>
+                    <div class="header-title">
+                        <div class="title-row">
+                            <h1>AURA</h1>
+                            <span class="version-pill">KKMMPTC</span>
+                        </div>
+                        <p id="status-badge"><span class="status-dot offline"></span> Ready • Hybrid AI Engine</p>
+                    </div>
                 </div>
-                <button id="menu-toggle" class="menu-btn" type="button" aria-label="Toggle Menu">☰ Menu</button>
+                <button id="menu-toggle" class="menu-btn" type="button" aria-label="Toggle Menu">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
+                    <span>Menu</span>
+                </button>
             </div>
         </header>
 
         <nav id="menu-drawer" class="menu-drawer hidden">
-            <p class="menu-label">Quick Topics</p>
+            <p class="menu-label">Campus Quick Directory</p>
             <div class="menu-grid">
-                <button class="menu-chip" data-query="What courses are offered?">📚 Courses</button>
-                <button class="menu-chip" data-query="How do I apply for admission?">📝 Admissions</button>
+                <button class="menu-chip" data-query="What courses are offered?">📚 Courses (6 Branches)</button>
+                <button class="menu-chip" data-query="How do I apply for admission?">📝 Admissions & Lateral</button>
                 <button class="menu-chip" data-query="Tell me about fees and scholarships">💰 Fees & e-Grantz</button>
-                <button class="menu-chip" data-query="What is Industry on Campus?">🏭 Industry (IOC)</button>
-                <button class="menu-chip" data-query="Tell me about campus placements">💼 Placements</button>
-                <button class="menu-chip" data-query="What lab and library facilities exist?">🔬 Facilities</button>
-                <button class="menu-chip" data-query="Contact number, email, and location">📍 Contact</button>
-                <button class="menu-chip" data-query="Who created you?">👨‍💻 Creator</button>
+                <button class="menu-chip" data-query="What is Industry on Campus?">🏭 Industry on Campus</button>
+                <button class="menu-chip" data-query="Tell me about campus placements">💼 Placement Cell</button>
+                <button class="menu-chip" data-query="What lab and library facilities exist?">🔬 Labs & Library</button>
+                <button class="menu-chip" data-query="Contact number, email, and location">📍 Contact & Map</button>
+                <button class="menu-chip" data-query="Who created you?">👨‍💻 Developer Info</button>
             </div>
             <div class="menu-actions">
-                <button id="ai-img-preset" class="menu-action-btn" type="button">🎨 Generate AI Image</button>
-                <button id="clear-chat-btn" class="menu-action-btn danger" type="button">🗑️ Clear Chat</button>
+                <button id="ai-img-preset" class="menu-action-btn" type="button">✨ Generate AI Visual</button>
+                <button id="clear-chat-btn" class="menu-action-btn danger" type="button">🗑️ Clear History</button>
             </div>
         </nav>
 
         <main id="chat-box" class="chat-box">
             <div class="message bot-message">
                 <div class="bubble">
-                    Hello! 👋 Welcome to <strong>AURA</strong>, the Academic Unified Response Assistant for K. Karunakaran Memorial Model Polytechnic College, Mala. Tap <strong>☰ Menu</strong> above or ask me anything!
+                    Welcome to <strong>AURA</strong> — the Academic Unified Response Assistant for <strong>K. Karunakaran Memorial Model Polytechnic College, Mala</strong>.<br><br>
+                    Ask me about diploma admissions, SBTE courses, scholarships, or generate AI visuals using the menu above.
                 </div>
             </div>
         </main>
 
+        <div class="quick-pills">
+            <button type="button" class="pill-btn" data-query="What courses are offered?">Courses</button>
+            <button type="button" class="pill-btn" data-query="How do I apply for admission?">Admissions</button>
+            <button type="button" class="pill-btn" data-query="Tell me about fees and scholarships">Scholarships</button>
+            <button type="button" class="pill-btn" data-query="Contact number, email, and location">Contact</button>
+        </div>
+
         <form id="chat-form" class="chat-input-area">
-            <input type="text" id="user-input" placeholder="Type your message..." autocomplete="off" required>
-            <button type="submit" id="send-btn">Send</button>
+            <div class="input-pill">
+                <input type="text" id="user-input" placeholder="Ask AURA anything..." autocomplete="off" required>
+                <button type="submit" id="send-btn" aria-label="Send message">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+                </button>
+            </div>
         </form>
     </div>
 

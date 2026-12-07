@@ -6,6 +6,7 @@ const statusBadge = document.getElementById("status-badge");
 const menuToggle = document.getElementById("menu-toggle");
 const menuDrawer = document.getElementById("menu-drawer");
 const menuChips = document.querySelectorAll(".menu-chip");
+const pillBtns = document.querySelectorAll(".pill-btn");
 const aiImgPreset = document.getElementById("ai-img-preset");
 const clearChatBtn = document.getElementById("clear-chat-btn");
 
@@ -24,13 +25,18 @@ menuToggle.addEventListener("click", () => {
     menuDrawer.classList.toggle("hidden");
 });
 
-menuChips.forEach((chip) => {
-    chip.addEventListener("click", () => {
-        const query = chip.getAttribute("data-query");
-        menuDrawer.classList.add("hidden");
-        sendMessage(query);
+function bindQuickButtons(buttons) {
+    buttons.forEach((btn) => {
+        btn.addEventListener("click", () => {
+            const query = btn.getAttribute("data-query");
+            menuDrawer.classList.add("hidden");
+            sendMessage(query);
+        });
     });
-});
+}
+
+bindQuickButtons(menuChips);
+bindQuickButtons(pillBtns);
 
 aiImgPreset.addEventListener("click", () => {
     menuDrawer.classList.add("hidden");
@@ -42,7 +48,7 @@ clearChatBtn.addEventListener("click", () => {
     chatBox.innerHTML = `
         <div class="message bot-message">
             <div class="bubble">
-                Chat cleared! 🧹 Tap <strong>☰ Menu</strong> above or ask me anything about KKMMPTC.
+                Conversation cleared. Tap <strong>Menu</strong> above or choose a quick topic below to continue.
             </div>
         </div>
     `;
@@ -79,16 +85,31 @@ function appendMessage(text, sender, imageUrl = null, mode = null) {
     if (imageUrl) {
         const img = document.createElement("img");
         img.src = imageUrl;
-        img.alt = "Generated visual";
+        img.alt = "Generated AI Visual";
         bubble.appendChild(img);
     }
 
     if (sender === "bot" && mode) {
-        const tag = document.createElement("div");
-        tag.className = "mode-tag";
-        tag.textContent = mode === "online" ? "✦ AI Agent" : "⚡ Offline Mode";
-        bubble.appendChild(document.createElement("br"));
-        bubble.appendChild(tag);
+        const footer = document.createElement("div");
+        footer.className = "msg-footer";
+
+        const tag = document.createElement("span");
+        tag.className = mode === "online" ? "mode-tag" : "mode-tag offline";
+        tag.textContent = mode === "online" ? "✦ Gemini AI" : "⚡ Local Engine";
+
+        const copyBtn = document.createElement("button");
+        copyBtn.type = "button";
+        copyBtn.className = "copy-btn";
+        copyBtn.textContent = "Copy";
+        copyBtn.addEventListener("click", () => {
+            navigator.clipboard.writeText(text);
+            copyBtn.textContent = "Copied ✓";
+            setTimeout(() => { copyBtn.textContent = "Copy"; }, 1800);
+        });
+
+        footer.appendChild(tag);
+        footer.appendChild(copyBtn);
+        bubble.appendChild(footer);
     }
 
     msgDiv.appendChild(bubble);
@@ -105,7 +126,11 @@ async function sendMessage(messageText) {
 
     const typingDiv = document.createElement("div");
     typingDiv.className = "message bot-message";
-    typingDiv.innerHTML = `<div class="bubble">Thinking...</div>`;
+    typingDiv.innerHTML = `
+        <div class="bubble">
+            <div class="typing-dots"><span></span><span></span><span></span></div>
+        </div>
+    `;
     chatBox.appendChild(typingDiv);
     chatBox.scrollTop = chatBox.scrollHeight;
 
@@ -120,9 +145,9 @@ async function sendMessage(messageText) {
         typingDiv.remove();
 
         if (data.mode === "online") {
-            statusBadge.textContent = "Online | Gemini AI + Offline Fallback 🟢";
+            statusBadge.innerHTML = '<span class="status-dot online"></span> Online • Gemini 3.5 + FLUX.1';
         } else {
-            statusBadge.textContent = "Offline | Local Rule Engine 🟡";
+            statusBadge.innerHTML = '<span class="status-dot offline"></span> Offline • Local Rule Engine';
         }
 
         appendMessage(data.reply, "bot", data.image_url || null, data.mode);
