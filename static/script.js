@@ -9,6 +9,17 @@ const menuChips = document.querySelectorAll(".menu-chip");
 const aiImgPreset = document.getElementById("ai-img-preset");
 const clearChatBtn = document.getElementById("clear-chat-btn");
 
+const slides = document.querySelectorAll(".bg-slide");
+let currentSlide = 0;
+
+if (slides.length > 1) {
+    setInterval(() => {
+        slides[currentSlide].classList.remove("active");
+        currentSlide = (currentSlide + 1) % slides.length;
+        slides[currentSlide].classList.add("active");
+    }, 6000);
+}
+
 menuToggle.addEventListener("click", () => {
     menuDrawer.classList.toggle("hidden");
 });
@@ -39,18 +50,14 @@ clearChatBtn.addEventListener("click", () => {
 });
 
 function formatBotMarkdown(rawText) {
-    // 1. Escape HTML characters for safety
     let safe = rawText
         .replace(/&/g, "&amp;")
         .replace(/</g, "&lt;")
         .replace(/>/g, "&gt;");
 
-    // 2. Convert ***bold italic***, **bold**, and *italic*
     safe = safe.replace(/\*\*\*(.+?)\*\*\*/g, "<strong><em>$1</em></strong>");
     safe = safe.replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
     safe = safe.replace(/(^|\s)\*([^*\n]+?)\*(?=\s|$|[.,!?:;])/g, "$1<em>$2</em>");
-
-    // 3. Convert markdown bullet lines (* item or - item) to clean bullets
     safe = safe.replace(/^\s*[\*\-]\s+/gm, "• ");
 
     return safe;
