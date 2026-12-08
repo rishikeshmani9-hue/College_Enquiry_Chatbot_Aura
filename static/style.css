@@ -535,3 +535,31 @@ body {
     font-size: 0.78em;
     opacity: 0.85;
 }
+
+
+/* Smooth slide-down animation for Campus Quick Directory (#menu-drawer) */
+#menu-drawer {
+    display: block !important;
+    overflow: hidden;
+    max-height: 520px;
+    opacity: 1;
+    transform: translateY(0);
+    transition: max-height 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+                opacity 0.35s ease,
+                transform 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+                padding 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+                margin 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+                border-width 0.3s ease;
+}
+
+#menu-drawer.hidden {
+    max-height: 0 !important;
+    opacity: 0 !important;
+    transform: translateY(-10px);
+    padding-top: 0 !important;
+    padding-bottom: 0 !important;
+    margin-top: 0 !important;
+    margin-bottom: 0 !important;
+    border-width: 0 !important;
+    pointer-events: none;
+}
