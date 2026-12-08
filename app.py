@@ -25,7 +25,7 @@ COLLEGE_INFO = {
         "• Established: 1993 under IHRD (Government of Kerala Undertaking)\n"
         "• Campus: 12.375-acre lush green campus at Kallettumkara P.O., Thrissur District, Kerala – 680 683\n"
         "• Strength: 680 students and 10 dedicated teaching faculty members\n"
-        "• Official Website: https://mptmala.ihrd.ac.in"
+        "• Official Website: https://kkmmptc.com"
     ),
     "staff": (
         "**Principal & Administrative Staff — KKMMPTC Mala**\n\n"
@@ -106,7 +106,7 @@ COLLEGE_INFO = {
         "• Principal Direct: Smt. Asha R — 94469 58471 | ashashivin1@gmail.com\n"
         "• Office Email: mptmala@ihrd.ac.in\n"
         "• Office Hours: Monday – Saturday, 9:00 AM – 4:00 PM\n"
-        "• Website: https://mptmala.ihrd.ac.in"
+        "• Website: https://kkmmptc.com"
     ),
 }
 
@@ -123,6 +123,9 @@ HELP_TEXT = (
     "• AI Image Generator: \"Generate a futuristic robotics lab\""
 )
 
+
+COLLEGE_INFO["fees"] = COLLEGE_INFO["scholarships"]
+COLLEGE_INFO["ioc"] = COLLEGE_INFO["about"]
 
 COLLEGE_INFO["fees"] = COLLEGE_INFO["scholarships"]
 COLLEGE_INFO["ioc"] = COLLEGE_INFO["about"]
