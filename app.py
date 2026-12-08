@@ -21,130 +21,79 @@ CREATOR_CREDIT = "I was created by M Rishikesh Mani with the help of Gemini."
 
 COLLEGE_INFO = {
     "about": (
-        "**About K. Karunakaran Memorial Model Polytechnic College (KKMMPTC), Mala**
-"
-        "• Established: 1993 under IHRD (Government of Kerala Undertaking)
-"
-        "• Campus: 12.375-acre lush green campus at Kallettumkara P.O., Thrissur District, Kerala – 680 683
-"
-        "• Strength: 680 students and 10 dedicated teaching faculty members
-"
+        "**About K. Karunakaran Memorial Model Polytechnic College (KKMMPTC), Mala**\n"
+        "• Established: 1993 under IHRD (Government of Kerala Undertaking)\n"
+        "• Campus: 12.375-acre lush green campus at Kallettumkara P.O., Thrissur District, Kerala – 680 683\n"
+        "• Strength: 680 students and 10 dedicated teaching faculty members\n"
         "• Official Website: https://mptmala.ihrd.ac.in"
     ),
     "staff": (
-        "**Principal & Administrative Staff — KKMMPTC Mala**
-
-"
-        "**Principal**
-"
-        "• Smt. Asha R
-"
-        "  Email: ashashivin1@gmail.com | Phone: 94469 58471
-
-"
-        "**Administrative Staff**
-"
-        "• JS. Superintendent: FILLY K J
-"
-        "• Technical Store Keeper: SREELATHA C T
-"
-        "• Data Entry Operators: LIJA A R, NANDHANA MUKUND
-"
-        "• Office Assistant: SRUTHI P S
-"
-        "• Last Grade Servants: Smt. PREETHI M G, SMITHA P S
-"
-        "• P.T. Sweepers: KHAIRUNNISA V K, BINDU A R, MOVISHA A M
-"
+        "**Principal & Administrative Staff — KKMMPTC Mala**\n\n"
+        "**Principal**\n"
+        "• Smt. Asha R\n"
+        "  Email: ashashivin1@gmail.com | Phone: 94469 58471\n\n"
+        "**Administrative Staff**\n"
+        "• JS. Superintendent: FILLY K J\n"
+        "• Technical Store Keeper: SREELATHA C T\n"
+        "• Data Entry Operators: LIJA A R, NANDHANA MUKUND\n"
+        "• Office Assistant: SRUTHI P S\n"
+        "• Last Grade Servants: Smt. PREETHI M G, SMITHA P S\n"
+        "• P.T. Sweepers: KHAIRUNNISA V K, BINDU A R, MOVISHA A M\n"
         "• Security Guards: LOHITHAKSHAN C C, ASOKAN T S"
     ),
     "courses": (
-        "**3-Year Full-Time Diploma Programmes Offered (SBTE Kerala)**
-"
-        "1. Computer Hardware Engineering
-"
-        "2. Biomedical Engineering
-"
-        "3. Electronics Engineering
-"
-        "4. Computer Engineering
-"
-        "5. Electrical and Electronics Engineering
-"
+        "**3-Year Full-Time Diploma Programmes Offered (SBTE Kerala)**\n"
+        "1. Computer Hardware Engineering\n"
+        "2. Biomedical Engineering\n"
+        "3. Electronics Engineering\n"
+        "4. Computer Engineering\n"
+        "5. Electrical and Electronics Engineering\n"
         "6. Robotic Process Automation"
     ),
     "admission": (
-        "**Admissions & Lateral Entry**
-"
-        "• Regular Diploma (1st Year): Based on SSLC / THSLC marks through the centralized DTE Kerala portal.
-"
-        "• Lateral Entry (Direct 2nd Year): Open to +2 (VHSE / Science) and ITI candidates.
-"
-        "• Online One-Time Registration Portal: https://www.polyadmission.org
-"
+        "**Admissions & Lateral Entry**\n"
+        "• Regular Diploma (1st Year): Based on SSLC / THSLC marks through the centralized DTE Kerala portal.\n"
+        "• Lateral Entry (Direct 2nd Year): Open to +2 (VHSE / Science) and ITI candidates.\n"
+        "• Online One-Time Registration Portal: https://www.polyadmission.org\n"
         "• Admission Desk: 0480-2720746 | Mobile: 8547005080 | Email: mptmala@ihrd.ac.in (Mon–Sat, 9 AM – 4 PM)"
     ),
     "scholarships": (
-        "**Scholarships & Fee Concessions**
-"
-        "• e-Grantz (SC Department)
-"
-        "• e-Grantz for Fisheries
-"
-        "• APJ Abdul Kalam Scholarship
-"
-        "• Snehapoorvam Scholarship
-"
-        "• Merit Scholarship (NSP)
-"
-        "• Vidya Samunnadhi Scholarship
-"
+        "**Scholarships & Fee Concessions**\n"
+        "• e-Grantz (SC Department)\n"
+        "• e-Grantz for Fisheries\n"
+        "• APJ Abdul Kalam Scholarship\n"
+        "• Snehapoorvam Scholarship\n"
+        "• Merit Scholarship (NSP)\n"
+        "• Vidya Samunnadhi Scholarship\n"
         "• Yashasvi Scholarship (AICTE)"
     ),
     "industry": (
-        "**Industry Collaboration & Industry on Campus**
-"
-        "• Lightner Power Control Private Limited
-"
-        "• Pilotsmith (India) Pvt. Ltd
-"
+        "**Industry Collaboration & Industry on Campus**\n"
+        "• Lightner Power Control Private Limited\n"
+        "• Pilotsmith (India) Pvt. Ltd\n"
         "• Dedicated Placement Cell & Industry on Campus initiatives bridging diploma training with real-world engineering."
     ),
     "activities": (
-        "**Campus Clubs, Cells & Student Activities**
-"
-        "• NSS (National Service Scheme) & Bhoomithrasena Club
-"
-        "• Technical Club, IIC (Institution's Innovation Council) & Placement Cell
-"
-        "• Sports and Arts, PTA, College Senate, Academic Council & IQAC
-"
+        "**Campus Clubs, Cells & Student Activities**\n"
+        "• NSS (National Service Scheme) & Bhoomithrasena Club\n"
+        "• Technical Club, IIC (Institution's Innovation Council) & Placement Cell\n"
+        "• Sports and Arts, PTA, College Senate, Academic Council & IQAC\n"
         "• Student Welfare Cells: Women Grievance Cell, Anti Ragging Cell & Anti-Drug Cell"
     ),
     "facilities": (
-        "**Campus Facilities**
-"
-        "• Modern classrooms and department-specific engineering labs
-"
-        "• Extensive central library
-"
+        "**Campus Facilities**\n"
+        "• Modern classrooms and department-specific engineering labs\n"
+        "• Extensive central library\n"
         "• Seminar hall, auditorium, and campus canteen"
     ),
     "contact": (
-        "**Contact & Location — KKMMPTC Mala**
-"
-        "• Address: The Principal, K. Karunakaran Memorial Model Polytechnic College, Kallettumkara P.O., Thrissur District, Kerala – 680 683
-"
-        "• Office Phone: 0480-2720746
-"
-        "• Mobile: 8547005080
-"
-        "• Principal Direct: Smt. Asha R — 94469 58471 | ashashivin1@gmail.com
-"
-        "• Office Email: mptmala@ihrd.ac.in
-"
-        "• Office Hours: Monday – Saturday, 9:00 AM – 4:00 PM
-"
+        "**Contact & Location — KKMMPTC Mala**\n"
+        "• Address: The Principal, K. Karunakaran Memorial Model Polytechnic College, Kallettumkara P.O., Thrissur District, Kerala – 680 683\n"
+        "• Office Phone: 0480-2720746\n"
+        "• Mobile: 8547005080\n"
+        "• Principal Direct: Smt. Asha R — 94469 58471 | ashashivin1@gmail.com\n"
+        "• Office Email: mptmala@ihrd.ac.in\n"
+        "• Office Hours: Monday – Saturday, 9:00 AM – 4:00 PM\n"
         "• Website: https://mptmala.ihrd.ac.in"
     ),
 }
