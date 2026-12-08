@@ -219,3 +219,53 @@ chatForm.addEventListener("submit", (e) => {
     });
     observer.observe(chatBox, { childList: true, subtree: true });
 })();
+
+
+// Live Date & Time widget in header + instant Date & Time response card
+(function () {
+    const badge = document.getElementById("live-datetime");
+    const formatNow = () => {
+        const now = new Date();
+        const datePart = now.toLocaleDateString("en-IN", {
+            weekday: "short",
+            day: "2-digit",
+            month: "short",
+            year: "numeric"
+        });
+        const timePart = now.toLocaleTimeString("en-IN", {
+            hour: "2-digit",
+            minute: "2-digit",
+            second: "2-digit",
+            hour12: true
+        });
+        return { datePart, timePart };
+    };
+
+    if (badge) {
+        const tick = () => {
+            const { datePart, timePart } = formatNow();
+            badge.textContent = `🕒 ${datePart} • ${timePart}`;
+        };
+        tick();
+        setInterval(tick, 1000);
+    }
+
+    // Intercept "What is the current date and time?" chip/query for instant zero-latency reply
+    document.addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-query]");
+        if (!btn) return;
+        const q = (btn.getAttribute("data-query") || "").toLowerCase();
+        if (q.includes("date and time")) {
+            const chatBox = document.getElementById("chat-box");
+            if (!chatBox) return;
+            const { datePart, timePart } = formatNow();
+            setTimeout(() => {
+                const msg = document.createElement("div");
+                msg.className = "message bot-message";
+                msg.innerHTML = `<div class="bubble"><strong>Current Date & Time</strong><br>📅 <strong>Date:</strong> ${datePart}<br>🕒 <strong>Time:</strong> ${timePart}</div>`;
+                chatBox.appendChild(msg);
+                chatBox.scrollTop = chatBox.scrollHeight;
+            }, 150);
+        }
+    });
+})();

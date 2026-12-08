@@ -1,3 +1,4 @@
+from datetime import datetime
 import base64
 import os
 import time
@@ -166,6 +167,10 @@ def get_offline_response(message: str) -> str:
 
     if any(w in msg for w in ["facility", "facilities", "lab", "library", "hostel", "wifi"]):
         return COLLEGE_INFO["facilities"]
+
+    if any(w in msg for w in ["date and time", "current time", "current date", "what time", "today's date"]):
+        now_str = datetime.now().strftime("%A, %d %B %Y • %I:%M:%S %p")
+        return f"**Current Date & Time**\n• {now_str}"
 
     if any(w in msg for w in ["notice", "exam", "timetable", "event", "workshop", "first aid", "circular"]):
         return COLLEGE_INFO["notices"]

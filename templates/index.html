@@ -36,10 +36,13 @@
                         <p id="status-badge"><span class="status-dot offline"></span> Ready • Hybrid AI Engine</p>
                     </div>
                 </div>
-                <button id="menu-toggle" class="menu-btn" type="button" aria-label="Toggle Menu">
+                <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                    <span id="live-datetime" title="Current Date & Time" style="font-size:12px;font-weight:600;color:#e2e8f0;background:rgba(15,23,42,0.72);border:1px solid rgba(255,255,255,0.16);padding:6px 10px;border-radius:999px;white-space:nowrap;">🕒 Loading...</span>
+                    <button id="menu-toggle" class="menu-btn" type="button" aria-label="Toggle Menu">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
                     <span>Menu</span>
-                </button>
+                    </button>
+                </div>
             </div>
         </header>
 
@@ -54,6 +57,7 @@
                 <button class="menu-chip" data-query="What clubs, cells, and activities exist on campus?">🎯 Clubs & Cells</button>
                 <button class="menu-chip" data-query="What are the latest notices and campus events?">📢 Notices & Events</button>
                 <button class="menu-chip" data-query="Contact number, email, and location">📍 Contact & Portal</button>
+                <button class="menu-chip" data-query="What is the current date and time?">🕒 Date & Time</button>
                 <button class="menu-chip" data-query="Who created you?">👨‍💻 Developer Info</button>
             </div>
             <div class="menu-actions">
