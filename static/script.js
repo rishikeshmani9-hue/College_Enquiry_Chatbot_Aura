@@ -672,3 +672,363 @@ chatForm.addEventListener("submit", (e) => {
     });
     eloSelect.addEventListener("change", updateStatus);
 })();
+
+
+// AURA Arena Ludo Engine (Smart AI + 2P/4P Local Multiplayer)
+(function () {
+    const openBtn = document.getElementById("open-ludo-btn");
+    const closeBtn = document.getElementById("close-ludo-btn");
+    const modal = document.getElementById("ludo-modal");
+    const boardEl = document.getElementById("ludo-board");
+    const statusEl = document.getElementById("ludo-status");
+    const modeSelect = document.getElementById("ludo-mode");
+    const diceBtn = document.getElementById("ludo-dice-btn");
+    const newBtn = document.getElementById("ludo-new-btn");
+    const scoreEl = document.getElementById("ludo-score");
+
+    if (!openBtn || !modal || !boardEl) return;
+
+    const DICE_FACES = ["⚀", "⚁", "⚂", "⚃", "⚄", "⚅"];
+
+    // 52-step outer loop in [row, col] (0..14)
+    const MAIN_LOOP = [
+        [13,6],[12,6],[11,6],[10,6],[9,6],
+        [8,5],[8,4],[8,3],[8,2],[8,1],[8,0],
+        [7,0],[6,0],
+        [6,1],[6,2],[6,3],[6,4],[6,5],
+        [5,6],[4,6],[3,6],[2,6],[1,6],[0,6],
+        [0,7],[0,8],
+        [1,8],[2,8],[3,8],[4,8],[5,8],
+        [6,9],[6,10],[6,11],[6,12],[6,13],[6,14],
+        [7,14],[8,14],
+        [8,13],[8,12],[8,11],[8,10],[8,9],
+        [9,8],[10,8],[11,8],[12,8],[13,8],[14,8],
+        [14,7],[14,6]
+    ];
+
+    const SAFE_INDICES = new Set([0, 8, 13, 21, 26, 34, 39, 47]);
+
+    const PLAYERS = {
+        R: {
+            id: "R", name: "Red", startIdx: 0,
+            homeStretch: [[13,7],[12,7],[11,7],[10,7],[9,7],[8,7]],
+            yardCoords: [[10,1],[10,4],[13,1],[13,4]]
+        },
+        G: {
+            id: "G", name: "Green", startIdx: 13,
+            homeStretch: [[7,1],[7,2],[7,3],[7,4],[7,5],[7,6]],
+            yardCoords: [[1,1],[1,4],[4,1],[4,4]]
+        },
+        Y: {
+            id: "Y", name: "Yellow", startIdx: 26,
+            homeStretch: [[1,7],[2,7],[3,7],[4,7],[5,7],[6,7]],
+            yardCoords: [[1,10],[1,13],[4,10],[4,13]]
+        },
+        B: {
+            id: "B", name: "Blue", startIdx: 39,
+            homeStretch: [[7,13],[7,12],[7,11],[7,10],[7,9],[7,8]],
+            yardCoords: [[10,10],[10,13],[13,10],[13,13]]
+        }
+    };
+
+    let activeOrder = ["R", "Y"];
+    let aiPlayers = new Set(["Y"]);
+    let turnIdx = 0;
+    let diceVal = null;
+    let waitingForMove = false;
+    let movableTokens = [];
+    let gameOver = false;
+    let state = {}; // { R: [-1,-1,-1,-1], ... } (-1 = yard, 0..50 = loop steps, 51..56 = home stretch, 57 = finished)
+
+    function setupMode() {
+        const mode = modeSelect.value;
+        if (mode === "ai-2") {
+            activeOrder = ["R", "Y"];
+            aiPlayers = new Set(["Y"]);
+        } else if (mode === "ai-4") {
+            activeOrder = ["R", "G", "Y", "B"];
+            aiPlayers = new Set(["G", "Y", "B"]);
+        } else if (mode === "mp-2") {
+            activeOrder = ["R", "Y"];
+            aiPlayers = new Set();
+        } else {
+            activeOrder = ["R", "G", "Y", "B"];
+            aiPlayers = new Set();
+        }
+    }
+
+    function initLudo() {
+        setupMode();
+        state = {
+            R: [-1, -1, -1, -1],
+            G: [-1, -1, -1, -1],
+            Y: [-1, -1, -1, -1],
+            B: [-1, -1, -1, -1]
+        };
+        turnIdx = 0;
+        diceVal = null;
+        waitingForMove = false;
+        movableTokens = [];
+        gameOver = false;
+        diceBtn.textContent = "🎲 Roll";
+        diceBtn.disabled = false;
+        renderLudo();
+        updateHeader();
+    }
+
+    function getGlobalIndex(pid, progress) {
+        if (progress < 0 || progress > 50) return -1;
+        return (PLAYERS[pid].startIdx + progress) % 52;
+    }
+
+    function getTokenCoord(pid, tokIdx, progress) {
+        if (progress === -1) return PLAYERS[pid].yardCoords[tokIdx];
+        if (progress <= 50) return MAIN_LOOP[getGlobalIndex(pid, progress)];
+        const hsIdx = Math.min(progress - 51, 5);
+        return PLAYERS[pid].homeStretch[hsIdx];
+    }
+
+    function getValidMoves(pid, roll) {
+        const valid = [];
+        state[pid].forEach((prog, idx) => {
+            if (prog === -1 && roll === 6) valid.push(idx);
+            else if (prog >= 0 && prog + roll <= 57) valid.push(idx);
+        });
+        return valid;
+    }
+
+    function scoreAIMove(pid, tokIdx, roll) {
+        const cur = state[pid][tokIdx];
+        if (cur === -1) return 90; // Unlock token from yard
+        const next = cur + roll;
+        if (next === 57) return 120; // Reach home triangle
+        let score = next; // Prefer advancing lead tokens
+        if (next <= 50) {
+            const targetG = getGlobalIndex(pid, next);
+            // Check capture bonus
+            if (!SAFE_INDICES.has(targetG)) {
+                for (const other of activeOrder) {
+                    if (other === pid) continue;
+                    for (const oProg of state[other]) {
+                        if (oProg >= 0 && oProg <= 50 && getGlobalIndex(other, oProg) === targetG) {
+                            score += 140;
+                        }
+                    }
+                }
+            } else {
+                score += 35; // Safe star square
+            }
+        } else {
+            score += 45; // Safe home stretch
+        }
+        return score;
+    }
+
+    function updateHeader(extraMsg) {
+        const pid = activeOrder[turnIdx];
+        const pName = PLAYERS[pid].name + (aiPlayers.has(pid) ? " (AI)" : "");
+        if (extraMsg) {
+            statusEl.textContent = extraMsg;
+        } else if (gameOver) {
+            statusEl.textContent = `🏆 ${pName} wins the Ludo match!`;
+        } else if (waitingForMove) {
+            statusEl.textContent = `${pName} rolled ${diceVal} — Tap a glowing token!`;
+        } else {
+            statusEl.textContent = `${pName}'s turn — ${aiPlayers.has(pid) ? "AI rolling..." : "Roll the dice!"}`;
+        }
+        scoreEl.textContent = activeOrder
+            .map(id => `${PLAYERS[id].name}: ${state[id].filter(p => p === 57).length}/4`)
+            .join(" • ");
+    }
+
+    function nextTurn(bonusRoll) {
+        waitingForMove = false;
+        movableTokens = [];
+        if (!bonusRoll) {
+            turnIdx = (turnIdx + 1) % activeOrder.length;
+        }
+        renderLudo();
+        updateHeader();
+
+        const nextPid = activeOrder[turnIdx];
+        if (!gameOver && aiPlayers.has(nextPid)) {
+            diceBtn.disabled = true;
+            setTimeout(() => rollDice(), 520);
+        } else {
+            diceBtn.disabled = gameOver;
+        }
+    }
+
+    function executeMove(tokIdx) {
+        const pid = activeOrder[turnIdx];
+        const cur = state[pid][tokIdx];
+        const next = cur === -1 ? 0 : cur + diceVal;
+        state[pid][tokIdx] = next;
+
+        let captured = false;
+        const reachedHome = next === 57;
+
+        if (next >= 0 && next <= 50) {
+            const gIdx = getGlobalIndex(pid, next);
+            if (!SAFE_INDICES.has(gIdx)) {
+                for (const other of activeOrder) {
+                    if (other === pid) continue;
+                    state[other] = state[other].map(oProg => {
+                        if (oProg >= 0 && oProg <= 50 && getGlobalIndex(other, oProg) === gIdx) {
+                            captured = true;
+                            return -1;
+                        }
+                        return oProg;
+                    });
+                }
+            }
+        }
+
+        if (state[pid].every(p => p === 57)) {
+            gameOver = true;
+            waitingForMove = false;
+            movableTokens = [];
+            diceBtn.disabled = true;
+            renderLudo();
+            updateHeader();
+            return;
+        }
+
+        const bonus = diceVal === 6 || captured || reachedHome;
+        nextTurn(bonus);
+    }
+
+    function rollDice() {
+        if (gameOver || waitingForMove) return;
+        const pid = activeOrder[turnIdx];
+        diceBtn.disabled = true;
+        diceBtn.classList.add("rolling");
+        setTimeout(() => diceBtn.classList.remove("rolling"), 350);
+
+        diceVal = Math.floor(Math.random() * 6) + 1;
+        diceBtn.textContent = `${DICE_FACES[diceVal - 1]} ${diceVal}`;
+
+        const valid = getValidMoves(pid, diceVal);
+        if (!valid.length) {
+            updateHeader(`${PLAYERS[pid].name} rolled ${diceVal} — No valid moves!`);
+            setTimeout(() => nextTurn(false), 650);
+            return;
+        }
+
+        if (aiPlayers.has(pid)) {
+            waitingForMove = true;
+            movableTokens = valid;
+            renderLudo();
+            updateHeader();
+            let bestTok = valid[0];
+            let bestScore = -Infinity;
+            for (const t of valid) {
+                const s = scoreAIMove(pid, t, diceVal);
+                if (s > bestScore) { bestScore = s; bestTok = t; }
+            }
+            setTimeout(() => executeMove(bestTok), 450);
+        } else if (valid.length === 1) {
+            // Auto-move when only 1 legal token exists for snappy gameplay
+            waitingForMove = true;
+            movableTokens = valid;
+            renderLudo();
+            updateHeader();
+            setTimeout(() => executeMove(valid[0]), 320);
+        } else {
+            waitingForMove = true;
+            movableTokens = valid;
+            renderLudo();
+            updateHeader();
+        }
+    }
+
+    function getCellClass(r, c) {
+        if (r >= 9 && c <= 5) return (r >= 10 && r <= 13 && c >= 1 && c <= 4) ? "yard-inner" : "yard-r";
+        if (r <= 5 && c <= 5) return (r >= 1 && r <= 4 && c >= 1 && c <= 4) ? "yard-inner" : "yard-g";
+        if (r <= 5 && c >= 9) return (r >= 1 && r <= 4 && c >= 10 && c <= 13) ? "yard-inner" : "yard-y";
+        if (r >= 9 && c >= 9) return (r >= 10 && r <= 13 && c >= 10 && c <= 13) ? "yard-inner" : "yard-b";
+        if (r >= 6 && r <= 8 && c >= 6 && c <= 8) return "center-home";
+        if (r === 13 && c === 6) return "start-r";
+        if (r === 6 && c === 1) return "start-g";
+        if (r === 1 && c === 8) return "start-y";
+        if (r === 8 && c === 13) return "start-b";
+        if (c === 7 && r >= 9 && r <= 13) return "path-r";
+        if (r === 7 && c >= 1 && c <= 5) return "path-g";
+        if (c === 7 && r >= 1 && r <= 5) return "path-y";
+        if (r === 7 && c >= 9 && c <= 13) return "path-b";
+        return "";
+    }
+
+    function renderLudo() {
+        boardEl.innerHTML = "";
+        const tokenMap = new Map();
+        const curPid = activeOrder[turnIdx];
+
+        for (const pid of activeOrder) {
+            state[pid].forEach((prog, tokIdx) => {
+                const [tr, tc] = getTokenCoord(pid, tokIdx, prog);
+                const key = `${tr},${tc}`;
+                if (!tokenMap.has(key)) tokenMap.set(key, []);
+                tokenMap.get(key).push({
+                    pid,
+                    tokIdx,
+                    movable: waitingForMove && pid === curPid && !aiPlayers.has(pid) && movableTokens.includes(tokIdx)
+                });
+            });
+        }
+
+        const starCoords = new Set(Array.from(SAFE_INDICES).map(i => `${MAIN_LOOP[i][0]},${MAIN_LOOP[i][1]}`));
+
+        for (let r = 0; r < 15; r++) {
+            for (let c = 0; c < 15; c++) {
+                const cell = document.createElement("div");
+                const cls = getCellClass(r, c);
+                cell.className = "ludo-cell" + (cls ? " " + cls : "");
+                const key = `${r},${c}`;
+
+                if (starCoords.has(key)) {
+                    const star = document.createElement("span");
+                    star.className = "ludo-star";
+                    star.textContent = "★";
+                    cell.appendChild(star);
+                }
+
+                const list = tokenMap.get(key);
+                if (list && list.length) {
+                    const wrap = document.createElement("div");
+                    wrap.className = "ludo-tokens-wrap" + (list.length > 1 ? " multi" : "");
+                    for (const item of list) {
+                        const tok = document.createElement("div");
+                        tok.className = `ludo-token tok-${item.pid.toLowerCase()}` + (item.movable ? " movable" : "");
+                        if (item.movable) {
+                            tok.addEventListener("click", (e) => {
+                                e.stopPropagation();
+                                executeMove(item.tokIdx);
+                            });
+                        }
+                        wrap.appendChild(tok);
+                    }
+                    cell.appendChild(wrap);
+                }
+                boardEl.appendChild(cell);
+            }
+        }
+    }
+
+    openBtn.addEventListener("click", () => {
+        const drawer = document.getElementById("menu-drawer");
+        if (drawer) drawer.classList.add("hidden");
+        modal.classList.remove("hidden");
+        if (!Object.keys(state).length) initLudo();
+        else renderLudo();
+    });
+
+    closeBtn.addEventListener("click", () => modal.classList.add("hidden"));
+    modal.addEventListener("click", (e) => {
+        if (e.target === modal) modal.classList.add("hidden");
+    });
+
+    diceBtn.addEventListener("click", rollDice);
+    newBtn.addEventListener("click", initLudo);
+    modeSelect.addEventListener("change", initLudo);
+})();

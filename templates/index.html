@@ -63,6 +63,7 @@
             </div>
             <div class="menu-actions">
                 <button id="open-chess-btn" class="menu-action-btn" type="button">♟️ Play Chess (vs AI)</button>
+                <button id="open-ludo-btn" class="menu-action-btn" type="button">🎲 Play Ludo (AI / Multi)</button>
                 <button id="ai-img-preset" class="menu-action-btn" type="button">✨ Generate AI Visual</button>
                 <button id="clear-chat-btn" class="menu-action-btn danger" type="button">🗑️ Clear History</button>
             </div>
@@ -95,6 +96,43 @@
     </div>
 
     
+    
+    <!-- AURA Arena Ludo Modal -->
+    <div id="ludo-modal" class="ludo-modal hidden" role="dialog" aria-modal="true" aria-labelledby="ludo-title">
+        <div class="ludo-card">
+            <div class="ludo-header">
+                <div>
+                    <h2 id="ludo-title">🎲 AURA Arena Ludo</h2>
+                    <p id="ludo-status" class="ludo-status">Red's turn — Roll the dice!</p>
+                </div>
+                <button id="close-ludo-btn" class="ludo-close-btn" type="button" aria-label="Close Ludo">✕</button>
+            </div>
+
+            <div class="ludo-controls">
+                <label class="ludo-mode-label" for="ludo-mode">
+                    <span>Mode:</span>
+                    <select id="ludo-mode">
+                        <option value="ai-2" selected>1v1 vs Smart AI</option>
+                        <option value="ai-4">4-Player vs 3 AIs</option>
+                        <option value="mp-2">2-Player Pass & Play</option>
+                        <option value="mp-4">4-Player Pass & Play</option>
+                    </select>
+                </label>
+                <div class="ludo-actions">
+                    <button id="ludo-dice-btn" class="ludo-dice-btn" type="button">🎲 Roll</button>
+                    <button id="ludo-new-btn" class="ludo-new-btn" type="button">New</button>
+                </div>
+            </div>
+
+            <div id="ludo-board" class="ludo-board"></div>
+
+            <div class="ludo-footer">
+                <span id="ludo-score">Red: 0/4 • Yellow: 0/4</span>
+                <span>★ Safe Squares</span>
+            </div>
+        </div>
+    </div>
+
     <!-- Competitive Chess Modal -->
     <div id="chess-modal" class="chess-modal hidden" role="dialog" aria-modal="true" aria-labelledby="chess-title">
         <div class="chess-card">
