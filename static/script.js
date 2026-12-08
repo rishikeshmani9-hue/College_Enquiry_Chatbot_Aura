@@ -377,25 +377,38 @@ chatForm.addEventListener("submit", (e) => {
         try {
             if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
             if (audioCtx.state === "suspended") audioCtx.resume();
-            const osc = audioCtx.createOscillator();
-            const gain = audioCtx.createGain();
-            osc.connect(gain);
-            gain.connect(audioCtx.destination);
             const now = audioCtx.currentTime;
-            if (type === "capture") {
-                osc.frequency.setValueAtTime(240, now);
-                osc.frequency.exponentialRampToValueAtTime(110, now + 0.08);
+
+            const beep = (freqStart, freqEnd, dur, wave, vol, delay = 0) => {
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = wave;
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.frequency.setValueAtTime(freqStart, now + delay);
+                osc.frequency.exponentialRampToValueAtTime(freqEnd, now + delay + dur);
+                gain.gain.setValueAtTime(vol, now + delay);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + delay + dur);
+                osc.start(now + delay);
+                osc.stop(now + delay + dur + 0.01);
+            };
+
+            if (type === "select") {
+                beep(520, 620, 0.04, "sine", 0.05);
+            } else if (type === "capture") {
+                beep(210, 75, 0.11, "triangle", 0.14);
+                beep(420, 160, 0.07, "sine", 0.08, 0.02);
+            } else if (type === "castle") {
+                beep(310, 190, 0.06, "triangle", 0.10, 0);
+                beep(370, 220, 0.06, "triangle", 0.10, 0.08);
             } else if (type === "check") {
-                osc.frequency.setValueAtTime(520, now);
-                osc.frequency.exponentialRampToValueAtTime(680, now + 0.11);
+                beep(580, 760, 0.10, "sine", 0.12, 0);
+                beep(760, 880, 0.12, "sine", 0.12, 0.10);
+            } else if (type === "mate") {
+                [523, 659, 784, 1046].forEach((f, i) => beep(f, f * 1.02, 0.16, "triangle", 0.12, i * 0.09));
             } else {
-                osc.frequency.setValueAtTime(340, now);
-                osc.frequency.exponentialRampToValueAtTime(190, now + 0.055);
+                beep(290, 145, 0.065, "triangle", 0.11);
             }
-            gain.gain.setValueAtTime(0.08, now);
-            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
-            osc.start(now);
-            osc.stop(now + 0.12);
         } catch (_) {}
     }
 
@@ -580,7 +593,9 @@ chatForm.addEventListener("submit", (e) => {
     }
 
     function triggerAudio(moveObj) {
-        if (game.in_check() || game.in_checkmate()) playTone("check");
+        if (game.in_checkmate()) playTone("mate");
+        else if (game.in_check()) playTone("check");
+        else if (moveObj && (moveObj.flags.includes("k") || moveObj.flags.includes("q"))) playTone("castle");
         else if (moveObj && moveObj.captured) playTone("capture");
         else playTone("move");
     }
@@ -620,6 +635,7 @@ chatForm.addEventListener("submit", (e) => {
 
         const piece = game.get(sqName);
         if (piece && piece.color === "w") {
+            playTone("select");
             selectedSq = sqName;
             legalTargets = game.moves({ square: sqName, verbose: true }).map(m => m.to);
         } else {
@@ -674,7 +690,7 @@ chatForm.addEventListener("submit", (e) => {
 })();
 
 
-// AURA Arena Ludo Engine (Smart AI + 2P/4P Local Multiplayer)
+// AURA Arena Ludo Engine — Ludo Master Pro Edition (Animated 3D Dice, Step Hopping & Full SFX)
 (function () {
     const openBtn = document.getElementById("open-ludo-btn");
     const closeBtn = document.getElementById("close-ludo-btn");
@@ -683,14 +699,60 @@ chatForm.addEventListener("submit", (e) => {
     const statusEl = document.getElementById("ludo-status");
     const modeSelect = document.getElementById("ludo-mode");
     const diceBtn = document.getElementById("ludo-dice-btn");
+    const diceBox = document.getElementById("ludo-dice-box");
+    const diceFaceEl = document.getElementById("ludo-dice-face");
     const newBtn = document.getElementById("ludo-new-btn");
     const scoreEl = document.getElementById("ludo-score");
 
     if (!openBtn || !modal || !boardEl) return;
 
     const DICE_FACES = ["⚀", "⚁", "⚂", "⚃", "⚄", "⚅"];
+    let audioCtx = null;
 
-    // 52-step outer loop in [row, col] (0..14)
+    function playLudoSFX(type) {
+        try {
+            if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            if (audioCtx.state === "suspended") audioCtx.resume();
+            const now = audioCtx.currentTime;
+
+            const tone = (f1, f2, dur, wave, vol, delay = 0) => {
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = wave;
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.frequency.setValueAtTime(f1, now + delay);
+                osc.frequency.exponentialRampToValueAtTime(f2, now + delay + dur);
+                gain.gain.setValueAtTime(vol, now + delay);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + delay + dur);
+                osc.start(now + delay);
+                osc.stop(now + delay + dur + 0.01);
+            };
+
+            if (type === "dice_rattle") {
+                [0, 0.07, 0.14, 0.22, 0.31, 0.41].forEach((d, i) => {
+                    tone(320 + i * 35, 160, 0.045, "triangle", 0.09, d);
+                });
+            } else if (type === "dice_land") {
+                tone(260, 110, 0.09, "sine", 0.13);
+            } else if (type === "roll_six") {
+                tone(523, 659, 0.10, "triangle", 0.13, 0);
+                tone(659, 784, 0.14, "triangle", 0.14, 0.09);
+            } else if (type === "hop") {
+                tone(440, 620, 0.055, "sine", 0.09);
+            } else if (type === "unlock") {
+                tone(392, 587, 0.11, "triangle", 0.12);
+            } else if (type === "capture") {
+                tone(220, 65, 0.18, "sawtooth", 0.14, 0);
+                tone(160, 55, 0.20, "triangle", 0.15, 0.05);
+            } else if (type === "home") {
+                [523, 659, 784].forEach((f, i) => tone(f, f * 1.05, 0.13, "triangle", 0.13, i * 0.08));
+            } else if (type === "win") {
+                [523, 659, 784, 1046, 1318].forEach((f, i) => tone(f, f * 1.03, 0.18, "triangle", 0.14, i * 0.10));
+            }
+        } catch (_) {}
+    }
+
     const MAIN_LOOP = [
         [13,6],[12,6],[11,6],[10,6],[9,6],
         [8,5],[8,4],[8,3],[8,2],[8,1],[8,0],
@@ -735,42 +797,38 @@ chatForm.addEventListener("submit", (e) => {
     let aiPlayers = new Set(["Y"]);
     let turnIdx = 0;
     let diceVal = null;
+    let rolling = false;
+    let animatingMove = false;
     let waitingForMove = false;
     let movableTokens = [];
+    let hoppingToken = null; // { pid, tokIdx }
+    let blastCoord = null;   // "r,c"
     let gameOver = false;
-    let state = {}; // { R: [-1,-1,-1,-1], ... } (-1 = yard, 0..50 = loop steps, 51..56 = home stretch, 57 = finished)
+    let state = {};
 
     function setupMode() {
         const mode = modeSelect.value;
-        if (mode === "ai-2") {
-            activeOrder = ["R", "Y"];
-            aiPlayers = new Set(["Y"]);
-        } else if (mode === "ai-4") {
-            activeOrder = ["R", "G", "Y", "B"];
-            aiPlayers = new Set(["G", "Y", "B"]);
-        } else if (mode === "mp-2") {
-            activeOrder = ["R", "Y"];
-            aiPlayers = new Set();
-        } else {
-            activeOrder = ["R", "G", "Y", "B"];
-            aiPlayers = new Set();
-        }
+        if (mode === "ai-2") { activeOrder = ["R", "Y"]; aiPlayers = new Set(["Y"]); }
+        else if (mode === "ai-4") { activeOrder = ["R", "G", "Y", "B"]; aiPlayers = new Set(["G", "Y", "B"]); }
+        else if (mode === "mp-2") { activeOrder = ["R", "Y"]; aiPlayers = new Set(); }
+        else { activeOrder = ["R", "G", "Y", "B"]; aiPlayers = new Set(); }
     }
 
     function initLudo() {
         setupMode();
-        state = {
-            R: [-1, -1, -1, -1],
-            G: [-1, -1, -1, -1],
-            Y: [-1, -1, -1, -1],
-            B: [-1, -1, -1, -1]
-        };
+        state = { R: [-1,-1,-1,-1], G: [-1,-1,-1,-1], Y: [-1,-1,-1,-1], B: [-1,-1,-1,-1] };
         turnIdx = 0;
         diceVal = null;
+        rolling = false;
+        animatingMove = false;
         waitingForMove = false;
         movableTokens = [];
+        hoppingToken = null;
+        blastCoord = null;
         gameOver = false;
-        diceBtn.textContent = "🎲 Roll";
+        if (diceFaceEl) diceFaceEl.textContent = "⚀";
+        if (diceBox) diceBox.classList.remove("tumbling", "rolled-six");
+        diceBtn.textContent = "Roll Dice";
         diceBtn.disabled = false;
         renderLudo();
         updateHeader();
@@ -799,27 +857,26 @@ chatForm.addEventListener("submit", (e) => {
 
     function scoreAIMove(pid, tokIdx, roll) {
         const cur = state[pid][tokIdx];
-        if (cur === -1) return 90; // Unlock token from yard
+        if (cur === -1) return 95;
         const next = cur + roll;
-        if (next === 57) return 120; // Reach home triangle
-        let score = next; // Prefer advancing lead tokens
+        if (next === 57) return 130;
+        let score = next;
         if (next <= 50) {
             const targetG = getGlobalIndex(pid, next);
-            // Check capture bonus
             if (!SAFE_INDICES.has(targetG)) {
                 for (const other of activeOrder) {
                     if (other === pid) continue;
                     for (const oProg of state[other]) {
                         if (oProg >= 0 && oProg <= 50 && getGlobalIndex(other, oProg) === targetG) {
-                            score += 140;
+                            score += 150;
                         }
                     }
                 }
             } else {
-                score += 35; // Safe star square
+                score += 40;
             }
         } else {
-            score += 45; // Safe home stretch
+            score += 50;
         }
         return score;
     }
@@ -827,15 +884,11 @@ chatForm.addEventListener("submit", (e) => {
     function updateHeader(extraMsg) {
         const pid = activeOrder[turnIdx];
         const pName = PLAYERS[pid].name + (aiPlayers.has(pid) ? " (AI)" : "");
-        if (extraMsg) {
-            statusEl.textContent = extraMsg;
-        } else if (gameOver) {
-            statusEl.textContent = `🏆 ${pName} wins the Ludo match!`;
-        } else if (waitingForMove) {
-            statusEl.textContent = `${pName} rolled ${diceVal} — Tap a glowing token!`;
-        } else {
-            statusEl.textContent = `${pName}'s turn — ${aiPlayers.has(pid) ? "AI rolling..." : "Roll the dice!"}`;
-        }
+        if (extraMsg) statusEl.textContent = extraMsg;
+        else if (gameOver) statusEl.textContent = `🏆 ${pName} wins the Ludo match!`;
+        else if (waitingForMove && !animatingMove) statusEl.textContent = `${pName} rolled ${diceVal} — Tap a glowing token!`;
+        else statusEl.textContent = `${pName}'s turn — ${aiPlayers.has(pid) ? "AI playing..." : "Roll the dice!"}`;
+
         scoreEl.textContent = activeOrder
             .map(id => `${PLAYERS[id].name}: ${state[id].filter(p => p === 57).length}/4`)
             .join(" • ");
@@ -843,7 +896,9 @@ chatForm.addEventListener("submit", (e) => {
 
     function nextTurn(bonusRoll) {
         waitingForMove = false;
+        animatingMove = false;
         movableTokens = [];
+        hoppingToken = null;
         if (!bonusRoll) {
             turnIdx = (turnIdx + 1) % activeOrder.length;
         }
@@ -853,93 +908,155 @@ chatForm.addEventListener("submit", (e) => {
         const nextPid = activeOrder[turnIdx];
         if (!gameOver && aiPlayers.has(nextPid)) {
             diceBtn.disabled = true;
-            setTimeout(() => rollDice(), 520);
+            setTimeout(() => rollDice(), 480);
         } else {
             diceBtn.disabled = gameOver;
         }
     }
 
-    function executeMove(tokIdx) {
+    // Step-by-step tile hopping animation like Ludo Master
+    function executeMoveAnimated(tokIdx) {
+        if (animatingMove) return;
+        animatingMove = true;
+        movableTokens = [];
         const pid = activeOrder[turnIdx];
         const cur = state[pid][tokIdx];
-        const next = cur === -1 ? 0 : cur + diceVal;
-        state[pid][tokIdx] = next;
 
-        let captured = false;
-        const reachedHome = next === 57;
+        const finishLanding = (finalProg) => {
+            let captured = false;
+            const reachedHome = finalProg === 57;
 
-        if (next >= 0 && next <= 50) {
-            const gIdx = getGlobalIndex(pid, next);
-            if (!SAFE_INDICES.has(gIdx)) {
-                for (const other of activeOrder) {
-                    if (other === pid) continue;
-                    state[other] = state[other].map(oProg => {
-                        if (oProg >= 0 && oProg <= 50 && getGlobalIndex(other, oProg) === gIdx) {
-                            captured = true;
-                            return -1;
-                        }
-                        return oProg;
-                    });
+            if (finalProg >= 0 && finalProg <= 50) {
+                const gIdx = getGlobalIndex(pid, finalProg);
+                if (!SAFE_INDICES.has(gIdx)) {
+                    for (const other of activeOrder) {
+                        if (other === pid) continue;
+                        state[other] = state[other].map(oProg => {
+                            if (oProg >= 0 && oProg <= 50 && getGlobalIndex(other, oProg) === gIdx) {
+                                captured = true;
+                                const [br, bc] = MAIN_LOOP[gIdx];
+                                blastCoord = `${br},${bc}`;
+                                setTimeout(() => { blastCoord = null; }, 520);
+                                return -1;
+                            }
+                            return oProg;
+                        });
+                    }
                 }
             }
-        }
 
-        if (state[pid].every(p => p === 57)) {
-            gameOver = true;
-            waitingForMove = false;
-            movableTokens = [];
-            diceBtn.disabled = true;
+            if (captured) playLudoSFX("capture");
+            else if (reachedHome) playLudoSFX("home");
+
             renderLudo();
-            updateHeader();
+
+            if (state[pid].every(p => p === 57)) {
+                gameOver = true;
+                waitingForMove = false;
+                animatingMove = false;
+                diceBtn.disabled = true;
+                playLudoSFX("win");
+                renderLudo();
+                updateHeader();
+                return;
+            }
+
+            const bonus = diceVal === 6 || captured || reachedHome;
+            setTimeout(() => nextTurn(bonus), captured || reachedHome ? 380 : 180);
+        };
+
+        // Unlock from yard to start square
+        if (cur === -1) {
+            state[pid][tokIdx] = 0;
+            hoppingToken = { pid, tokIdx };
+            playLudoSFX("unlock");
+            renderLudo();
+            setTimeout(() => finishLanding(0), 220);
             return;
         }
 
-        const bonus = diceVal === 6 || captured || reachedHome;
-        nextTurn(bonus);
+        // Hop one square at a time
+        let stepsLeft = diceVal;
+        const stepInterval = setInterval(() => {
+            state[pid][tokIdx] += 1;
+            hoppingToken = { pid, tokIdx };
+            playLudoSFX("hop");
+            renderLudo();
+            stepsLeft -= 1;
+
+            if (stepsLeft <= 0) {
+                clearInterval(stepInterval);
+                hoppingToken = null;
+                finishLanding(state[pid][tokIdx]);
+            }
+        }, 105);
     }
 
     function rollDice() {
-        if (gameOver || waitingForMove) return;
+        if (gameOver || waitingForMove || rolling || animatingMove) return;
         const pid = activeOrder[turnIdx];
+        rolling = true;
         diceBtn.disabled = true;
-        diceBtn.classList.add("rolling");
-        setTimeout(() => diceBtn.classList.remove("rolling"), 350);
 
-        diceVal = Math.floor(Math.random() * 6) + 1;
-        diceBtn.textContent = `${DICE_FACES[diceVal - 1]} ${diceVal}`;
-
-        const valid = getValidMoves(pid, diceVal);
-        if (!valid.length) {
-            updateHeader(`${PLAYERS[pid].name} rolled ${diceVal} — No valid moves!`);
-            setTimeout(() => nextTurn(false), 650);
-            return;
+        if (diceBox) {
+            diceBox.classList.remove("rolled-six");
+            diceBox.classList.add("tumbling");
         }
+        playLudoSFX("dice_rattle");
 
-        if (aiPlayers.has(pid)) {
-            waitingForMove = true;
-            movableTokens = valid;
-            renderLudo();
-            updateHeader();
-            let bestTok = valid[0];
-            let bestScore = -Infinity;
-            for (const t of valid) {
-                const s = scoreAIMove(pid, t, diceVal);
-                if (s > bestScore) { bestScore = s; bestTok = t; }
+        // Scramble dice faces during tumble animation
+        let ticks = 0;
+        const scramble = setInterval(() => {
+            if (diceFaceEl) diceFaceEl.textContent = DICE_FACES[Math.floor(Math.random() * 6)];
+            ticks++;
+            if (ticks >= 8) clearInterval(scramble);
+        }, 60);
+
+        setTimeout(() => {
+            clearInterval(scramble);
+            rolling = false;
+            diceVal = Math.floor(Math.random() * 6) + 1;
+            if (diceFaceEl) diceFaceEl.textContent = DICE_FACES[diceVal - 1];
+            diceBtn.textContent = `Rolled ${diceVal}`;
+
+            if (diceBox) {
+                diceBox.classList.remove("tumbling");
+                if (diceVal === 6) diceBox.classList.add("rolled-six");
             }
-            setTimeout(() => executeMove(bestTok), 450);
-        } else if (valid.length === 1) {
-            // Auto-move when only 1 legal token exists for snappy gameplay
-            waitingForMove = true;
-            movableTokens = valid;
-            renderLudo();
-            updateHeader();
-            setTimeout(() => executeMove(valid[0]), 320);
-        } else {
-            waitingForMove = true;
-            movableTokens = valid;
-            renderLudo();
-            updateHeader();
-        }
+            playLudoSFX(diceVal === 6 ? "roll_six" : "dice_land");
+
+            const valid = getValidMoves(pid, diceVal);
+            if (!valid.length) {
+                updateHeader(`${PLAYERS[pid].name} rolled ${diceVal} — No valid moves!`);
+                setTimeout(() => nextTurn(false), 650);
+                return;
+            }
+
+            if (aiPlayers.has(pid)) {
+                waitingForMove = true;
+                movableTokens = valid;
+                renderLudo();
+                updateHeader();
+                let bestTok = valid[0];
+                let bestScore = -Infinity;
+                for (const t of valid) {
+                    const s = scoreAIMove(pid, t, diceVal);
+                    if (s > bestScore) { bestScore = s; bestTok = t; }
+                }
+                setTimeout(() => executeMoveAnimated(bestTok), 360);
+            } else if (valid.length === 1) {
+                waitingForMove = true;
+                movableTokens = valid;
+                renderLudo();
+                updateHeader();
+                setTimeout(() => executeMoveAnimated(valid[0]), 240);
+            } else {
+                waitingForMove = true;
+                movableTokens = valid;
+                renderLudo();
+                updateHeader();
+            }
+        }, 520);
     }
 
     function getCellClass(r, c) {
@@ -972,7 +1089,8 @@ chatForm.addEventListener("submit", (e) => {
                 tokenMap.get(key).push({
                     pid,
                     tokIdx,
-                    movable: waitingForMove && pid === curPid && !aiPlayers.has(pid) && movableTokens.includes(tokIdx)
+                    hopping: hoppingToken && hoppingToken.pid === pid && hoppingToken.tokIdx === tokIdx,
+                    movable: waitingForMove && !animatingMove && pid === curPid && !aiPlayers.has(pid) && movableTokens.includes(tokIdx)
                 });
             });
         }
@@ -983,8 +1101,8 @@ chatForm.addEventListener("submit", (e) => {
             for (let c = 0; c < 15; c++) {
                 const cell = document.createElement("div");
                 const cls = getCellClass(r, c);
-                cell.className = "ludo-cell" + (cls ? " " + cls : "");
                 const key = `${r},${c}`;
+                cell.className = "ludo-cell" + (cls ? " " + cls : "") + (blastCoord === key ? " capture-flash" : "");
 
                 if (starCoords.has(key)) {
                     const star = document.createElement("span");
@@ -999,11 +1117,13 @@ chatForm.addEventListener("submit", (e) => {
                     wrap.className = "ludo-tokens-wrap" + (list.length > 1 ? " multi" : "");
                     for (const item of list) {
                         const tok = document.createElement("div");
-                        tok.className = `ludo-token tok-${item.pid.toLowerCase()}` + (item.movable ? " movable" : "");
+                        tok.className = `ludo-token tok-${item.pid.toLowerCase()}`
+                            + (item.movable ? " movable" : "")
+                            + (item.hopping ? " hopping" : "");
                         if (item.movable) {
                             tok.addEventListener("click", (e) => {
                                 e.stopPropagation();
-                                executeMove(item.tokIdx);
+                                executeMoveAnimated(item.tokIdx);
                             });
                         }
                         wrap.appendChild(tok);
@@ -1029,6 +1149,7 @@ chatForm.addEventListener("submit", (e) => {
     });
 
     diceBtn.addEventListener("click", rollDice);
+    if (diceBox) diceBox.addEventListener("click", rollDice);
     newBtn.addEventListener("click", initLudo);
     modeSelect.addEventListener("change", initLudo);
 })();
