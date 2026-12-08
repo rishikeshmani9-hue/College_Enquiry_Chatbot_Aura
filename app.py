@@ -21,17 +21,19 @@ CREATOR_CREDIT = "I was created by M Rishikesh Mani with the help of Gemini."
 
 COLLEGE_INFO = {
     "about": (
-        "**About K. Karunakaran Memorial Model Polytechnic College (KKMMPTC), Mala**\n"
-        "• Established: 1993 under IHRD (Government of Kerala Undertaking)\n"
+        "**About K. Karunakaran Memorial Model Polytechnic College (KKMMPTC), Kallettumkara**\n"
+        "• Established: 1993 under IHRD (Autonomous Institution, Government of Kerala)\n"
+        "• Affiliation & Approval: Affiliated with SBTE Kerala & Approved by AICTE, New Delhi\n"
         "• Campus: 12.375-acre lush green campus at Kallettumkara P.O., Thrissur District, Kerala – 680 683\n"
-        "• Strength: 680 students and 10 dedicated teaching faculty members\n"
-        "• Official Website: https://kkmmptc.com"
+        "• Highlights: 30+ years of excellence, 92% placement rate, pioneering Industry-on-Campus (IOC) training\n"
+        "• Official Website: https://kkmmptc.com | Legacy IHRD Portal: https://mptmala.ihrd.ac.in"
     ),
     "staff": (
-        "**Principal & Administrative Staff — KKMMPTC Mala**\n\n"
+        "**Principal & Administrative Staff — KKMMPTC Kallettumkara**\n\n"
         "**Principal**\n"
-        "• Smt. Asha R\n"
-        "  Email: ashashivin1@gmail.com | Phone: 94469 58471\n\n"
+        "• Deepthi S (KKM Model Polytechnic College, Kallettumkara)\n"
+        "  Email: mptmala.ihrd@gmail.com | Phone: 0480-2720746\n"
+        "• Legacy Portal Principal Record: Smt. Asha R (94469 58471 | ashashivin1@gmail.com)\n\n"
         "**Administrative Staff**\n"
         "• JS. Superintendent: FILLY K J\n"
         "• Technical Store Keeper: SREELATHA C T\n"
@@ -42,48 +44,35 @@ COLLEGE_INFO = {
         "• Security Guards: LOHITHAKSHAN C C, ASOKAN T S"
     ),
     "courses": (
-        "**3-Year Full-Time Diploma Programmes Offered (SBTE Kerala)**\n"
-        "1. Computer Hardware Engineering\n"
-        "2. Biomedical Engineering\n"
-        "3. Electronics Engineering\n"
-        "4. Computer Engineering\n"
-        "5. Electrical and Electronics Engineering\n"
-        "6. Robotic Process Automation"
+        "**3-Year Full-Time Diploma Programmes Offered (60 Seats Each)**\n"
+        "1. Bio-Medical Engineering (Code: BM) — Medical electronic equipment, ECG/EEG systems, ICU ventilators\n"
+        "2. Computer Science and Technology (Code: CG) — Programming, software development, databases & networking\n"
+        "3. Computer Engineering (Code: CT) — Web & mobile app development, Python/Java, database administration\n"
+        "4. Electrical & Electronics Engineering (Code: EEE) — Electrical power, machines, solar PV & industrial drives\n"
+        "5. Electronics Engineering (Code: EL) — Analog & digital circuits, ARM/AVR microcontrollers\n"
+        "6. Robotic Process Automation (Code: RPA) — Industrial robotics, PLC, mechatronics, SCADA & UiPath RPA"
     ),
     "admission": (
-        "**Admissions & Lateral Entry**\n"
-        "• Regular Diploma (1st Year): Based on SSLC / THSLC marks through the centralized DTE Kerala portal.\n"
+        "**Admissions & Lateral Entry (2026–27)**\n"
+        "• Regular Diploma (1st Year): Based on SSLC / THSLC marks through DTE Kerala centralized admission.\n"
         "• Lateral Entry (Direct 2nd Year): Open to +2 (VHSE / Science) and ITI candidates.\n"
-        "• Online One-Time Registration Portal: https://www.polyadmission.org\n"
-        "• Admission Desk: 0480-2720746 | Mobile: 8547005080 | Email: mptmala@ihrd.ac.in (Mon–Sat, 9 AM – 4 PM)"
-    ),
-    "admissions": (
-        "**Admissions & Lateral Entry**\n"
-        "• Regular Diploma (1st Year): Based on SSLC / THSLC marks through the centralized DTE Kerala portal.\n"
-        "• Lateral Entry (Direct 2nd Year): Open to +2 (VHSE / Science) and ITI candidates.\n"
-        "• Online One-Time Registration Portal: https://www.polyadmission.org\n"
-        "• Admission Desk: 0480-2720746 | Mobile: 8547005080 | Email: mptmala@ihrd.ac.in (Mon–Sat, 9 AM – 4 PM)"
-    ),
-    "placements": (
-        "**Placement Cell & Industry Collaboration**\n"
-        "• Dedicated Placement Cell & Industry on Campus initiatives bridging diploma training with real-world engineering.\n"
-        "• Industry Partners: Lightner Power Control Private Limited & Pilotsmith (India) Pvt. Ltd."
+        "• Online Admission Portal: https://www.polyadmission.org\n"
+        "• Admission Desk: 0480-2720746 | Mobile: +91 8547005080 | Email: mptmala.ihrd@gmail.com (Mon–Sat, 9 AM – 4 PM)"
     ),
     "scholarships": (
         "**Scholarships & Fee Concessions**\n"
-        "• e-Grantz (SC Department)\n"
-        "• e-Grantz for Fisheries\n"
+        "• e-Grantz (SC Department) & e-Grantz for Fisheries\n"
         "• APJ Abdul Kalam Scholarship\n"
         "• Snehapoorvam Scholarship\n"
         "• Merit Scholarship (NSP)\n"
         "• Vidya Samunnadhi Scholarship\n"
         "• Yashasvi Scholarship (AICTE)"
     ),
-    "industry": (
-        "**Industry Collaboration & Industry on Campus**\n"
-        "• Lightner Power Control Private Limited\n"
-        "• Pilotsmith (India) Pvt. Ltd\n"
-        "• Dedicated Placement Cell & Industry on Campus initiatives bridging diploma training with real-world engineering."
+    "placements": (
+        "**Placements & Industry on Campus (IOC) — 92% Placement Rate**\n"
+        "• Industry on Campus (IOC): Under the IHRD IOC scheme, campus lab units operate as real industrial production & servicing facilities where diploma students earn stipends while learning.\n"
+        "• Top Recruiters & Industrial Partners: KELTRON, TCS Technical, V-GUARD, AGAPPE Diagnostics, NeST Digital, BPL Telecom, Lightner Power Control Pvt. Ltd., and Pilotsmith (India) Pvt. Ltd.\n"
+        "• Placement Cell Contact: 0480-2720746 / 8547005080 | placement.mptmala@ihrd.ac.in"
     ),
     "activities": (
         "**Campus Clubs, Cells & Student Activities**\n"
@@ -92,23 +81,28 @@ COLLEGE_INFO = {
         "• Sports and Arts, PTA, College Senate, Academic Council & IQAC\n"
         "• Student Welfare Cells: Women Grievance Cell, Anti Ragging Cell & Anti-Drug Cell"
     ),
+    "notices": (
+        "**Latest Notices & Campus Events (2026)**\n"
+        "• Exam Notice: Timetable published for Diploma Examination November 2026 (Rev '19P) Semester 1 to 7 (Regular/Supplementary).\n"
+        "• Admissions Notice: Admission Open for Academic Year 2026–27 (closing soon).\n"
+        "• Recent Events: Online AI Workshop for Staff (Computer Dept: CT, CG & RPA) and World First Aid Day Awareness Program (Dept. of EEE)."
+    ),
     "facilities": (
         "**Campus Facilities**\n"
-        "• Modern classrooms and department-specific engineering labs\n"
-        "• Extensive central library\n"
-        "• Seminar hall, auditorium, and campus canteen"
+        "• Modern classrooms and specialized engineering labs (including IHRD Industry-on-Campus production units)\n"
+        "• Extensive central library, seminar hall, auditorium, and campus canteen"
     ),
     "contact": (
-        "**Contact & Location — KKMMPTC Mala**\n"
+        "**Contact & Location — KKMMPTC Kallettumkara**\n"
         "• Address: The Principal, K. Karunakaran Memorial Model Polytechnic College, Kallettumkara P.O., Thrissur District, Kerala – 680 683\n"
-        "• Office Phone: 0480-2720746\n"
-        "• Mobile: 8547005080\n"
-        "• Principal Direct: Smt. Asha R — 94469 58471 | ashashivin1@gmail.com\n"
-        "• Office Email: mptmala@ihrd.ac.in\n"
+        "• Office Phone: 0480-2720746 | Mobile: +91 8547005080\n"
+        "• Official Email: mptmala.ihrd@gmail.com | Legacy Email: mptmala@ihrd.ac.in\n"
+        "• Placement Email: placement.mptmala@ihrd.ac.in\n"
         "• Office Hours: Monday – Saturday, 9:00 AM – 4:00 PM\n"
-        "• Website: https://kkmmptc.com"
+        "• Official Website: https://kkmmptc.com"
     ),
 }
+
 
 HELP_TEXT = (
     "Here are the topics and instant commands you can try:\n"
@@ -124,10 +118,8 @@ HELP_TEXT = (
 )
 
 
-COLLEGE_INFO["fees"] = COLLEGE_INFO["scholarships"]
 COLLEGE_INFO["ioc"] = COLLEGE_INFO["about"]
 
-COLLEGE_INFO["fees"] = COLLEGE_INFO["scholarships"]
 COLLEGE_INFO["ioc"] = COLLEGE_INFO["about"]
 
 def get_offline_response(message: str) -> str:
@@ -156,6 +148,12 @@ def get_offline_response(message: str) -> str:
 
     if any(w in msg for w in ["facility", "facilities", "lab", "library", "hostel", "wifi"]):
         return COLLEGE_INFO["facilities"]
+
+    if any(w in msg for w in ["notice", "exam", "timetable", "event", "workshop", "first aid", "circular"]):
+        return COLLEGE_INFO["notices"]
+
+    if any(w in msg for w in ["placement", "ioc", "industry", "keltron", "tcs", "v-guard", "agappe", "nest", "bpl", "recruiter", "stipend"]):
+        return COLLEGE_INFO["placements"]
 
     if any(w in msg for w in ["principal", "asha", "staff", "superintendent", "office assistant", "store keeper", "clerk", "guard", "sweeper", "filly", "sreelatha", "lija", "nandhana", "sruthi"]):
         return COLLEGE_INFO["staff"]
@@ -195,6 +193,11 @@ def ask_gemini_online(user_message: str, history: list) -> str | None:
         f"- About: {COLLEGE_INFO['about']}\n"
         f"- Courses: {COLLEGE_INFO['courses']}\n"
         f"- Admissions: {COLLEGE_INFO['admissions']}\n"
+        f"- Principal & Staff: {COLLEGE_INFO['staff']}\n"
+        f"- Placements & IOC: {COLLEGE_INFO['placements']}\n"
+        f"- Scholarships: {COLLEGE_INFO['scholarships']}\n"
+        f"- Clubs & Cells: {COLLEGE_INFO['activities']}\n"
+        f"- Latest Notices & Events: {COLLEGE_INFO['notices']}\n"
         f"- Principal & Staff: {COLLEGE_INFO['staff']}\n"
         f"- Scholarships: {COLLEGE_INFO['scholarships']}\n"
         f"- Industry Collaboration: {COLLEGE_INFO['industry']}\n"
