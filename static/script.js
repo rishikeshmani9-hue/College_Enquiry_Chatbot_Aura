@@ -269,3 +269,322 @@ chatForm.addEventListener("submit", (e) => {
         }
     });
 })();
+
+
+// Competitive Chess Engine with Adjustable Elo (800 - 2400)
+(function () {
+    const openBtn = document.getElementById("open-chess-btn");
+    const closeBtn = document.getElementById("close-chess-btn");
+    const modal = document.getElementById("chess-modal");
+    const boardEl = document.getElementById("chess-board");
+    const statusEl = document.getElementById("chess-status");
+    const eloSelect = document.getElementById("chess-elo");
+    const newBtn = document.getElementById("chess-new-btn");
+    const undoBtn = document.getElementById("chess-undo-btn");
+    const flipBtn = document.getElementById("chess-flip-btn");
+    const infoEl = document.getElementById("chess-captured");
+
+    if (!openBtn || !modal || !boardEl) return;
+
+    let game = null;
+    let selectedSq = null;
+    let legalTargets = [];
+    let flipped = false;
+    let lastMove = null;
+    let aiThinking = false;
+
+    const UNICODE = {
+        wp: "♙", wn: "♘", wb: "♗", wr: "♖", wq: "♕", wk: "♔",
+        bp: "♟", bn: "♞", bb: "♝", br: "♜", bq: "♛", bk: "♚"
+    };
+
+    const PIECE_VAL = { p: 100, n: 320, b: 330, r: 500, q: 900, k: 20000 };
+
+    // Piece-square tables (from White's perspective)
+    const PST = {
+        p: [
+            0,  0,  0,  0,  0,  0,  0,  0,
+            50, 50, 50, 50, 50, 50, 50, 50,
+            10, 10, 20, 30, 30, 20, 10, 10,
+             5,  5, 10, 25, 25, 10,  5,  5,
+             0,  0,  0, 20, 20,  0,  0,  0,
+             5, -5,-10,  0,  0,-10, -5,  5,
+             5, 10, 10,-20,-20, 10, 10,  5,
+             0,  0,  0,  0,  0,  0,  0,  0
+        ],
+        n: [
+            -50,-40,-30,-30,-30,-30,-40,-50,
+            -40,-20,  0,  0,  0,  0,-20,-40,
+            -30,  0, 10, 15, 15, 10,  0,-30,
+            -30,  5, 15, 20, 20, 15,  5,-30,
+            -30,  0, 15, 20, 20, 15,  0,-30,
+            -30,  5, 10, 15, 15, 10,  5,-30,
+            -40,-20,  0,  5,  5,  0,-20,-40,
+            -50,-40,-30,-30,-30,-30,-40,-50
+        ],
+        b: [
+            -20,-10,-10,-10,-10,-10,-10,-20,
+            -10,  0,  0,  0,  0,  0,  0,-10,
+            -10,  0,  5, 10, 10,  5,  0,-10,
+            -10,  5,  5, 10, 10,  5,  5,-10,
+            -10,  0, 10, 10, 10, 10,  0,-10,
+            -10, 10, 10, 10, 10, 10, 10,-10,
+            -10,  5,  0,  0,  0,  0,  5,-10,
+            -20,-10,-10,-10,-10,-10,-10,-20
+        ],
+        r: [
+             0,  0,  0,  0,  0,  0,  0,  0,
+             5, 10, 10, 10, 10, 10, 10,  5,
+            -5,  0,  0,  0,  0,  0,  0, -5,
+            -5,  0,  0,  0,  0,  0,  0, -5,
+            -5,  0,  0,  0,  0,  0,  0, -5,
+            -5,  0,  0,  0,  0,  0,  0, -5,
+            -5,  0,  0,  0,  0,  0,  0, -5,
+             0,  0,  0,  5,  5,  0,  0,  0
+        ],
+        q: [
+            -20,-10,-10, -5, -5,-10,-10,-20,
+            -10,  0,  0,  0,  0,  0,  0,-10,
+            -10,  0,  5,  5,  5,  5,  0,-10,
+             -5,  0,  5,  5,  5,  5,  0, -5,
+              0,  0,  5,  5,  5,  5,  0, -5,
+            -10,  5,  5,  5,  5,  5,  0,-10,
+            -10,  0,  5,  0,  0,  0,  0,-10,
+            -20,-10,-10, -5, -5,-10,-10,-20
+        ],
+        k: [
+            -30,-40,-40,-50,-50,-40,-40,-30,
+            -30,-40,-40,-50,-50,-40,-40,-30,
+            -30,-40,-40,-50,-50,-40,-40,-30,
+            -30,-40,-40,-50,-50,-40,-40,-30,
+            -20,-30,-30,-40,-40,-30,-30,-20,
+            -10,-20,-20,-20,-20,-20,-20,-10,
+             20, 20,  0,  0,  0,  0, 20, 20,
+             20, 30, 10,  0,  0, 10, 30, 20
+        ]
+    };
+
+    function evaluateBoard(g) {
+        const b = g.board();
+        let score = 0;
+        for (let r = 0; r < 8; r++) {
+            for (let c = 0; c < 8; c++) {
+                const piece = b[r][c];
+                if (!piece) continue;
+                const idx = piece.color === "w" ? r * 8 + c : (7 - r) * 8 + c;
+                const val = PIECE_VAL[piece.type] + (PST[piece.type][idx] || 0);
+                score += piece.color === "w" ? val : -val;
+            }
+        }
+        return score;
+    }
+
+    function orderMoves(moves) {
+        return moves.sort((a, b) => {
+            const scoreA = (a.captured ? 10 * PIECE_VAL[a.captured] - PIECE_VAL[a.piece] : 0) + (a.promotion ? 800 : 0);
+            const scoreB = (b.captured ? 10 * PIECE_VAL[b.captured] - PIECE_VAL[b.piece] : 0) + (b.promotion ? 800 : 0);
+            return scoreB - scoreA;
+        });
+    }
+
+    function minimax(g, depth, alpha, beta, maximizing) {
+        if (depth === 0 || g.game_over()) {
+            if (g.in_checkmate()) return maximizing ? -99999 - depth : 99999 + depth;
+            if (g.in_draw() || g.in_stalemate() || g.in_threefold_repetition()) return 0;
+            return evaluateBoard(g);
+        }
+
+        const moves = orderMoves(g.moves({ verbose: true }));
+        if (maximizing) {
+            let maxEval = -Infinity;
+            for (const m of moves) {
+                g.move(m);
+                const ev = minimax(g, depth - 1, alpha, beta, false);
+                g.undo();
+                if (ev > maxEval) maxEval = ev;
+                if (ev > alpha) alpha = ev;
+                if (beta <= alpha) break;
+            }
+            return maxEval;
+        } else {
+            let minEval = Infinity;
+            for (const m of moves) {
+                g.move(m);
+                const ev = minimax(g, depth - 1, alpha, beta, true);
+                g.undo();
+                if (ev < minEval) minEval = ev;
+                if (ev < beta) beta = ev;
+                if (beta <= alpha) break;
+            }
+            return minEval;
+        }
+    }
+
+    function chooseBestAIMove(g, elo) {
+        const moves = orderMoves(g.moves({ verbose: true }));
+        if (!moves.length) return null;
+
+        // Elo-calibrated depth & blunder/noise margin
+        const config = {
+            800:  { depth: 1, noise: 260 },
+            1200: { depth: 2, noise: 110 },
+            1600: { depth: 2, noise: 35 },
+            2000: { depth: 3, noise: 10 },
+            2400: { depth: 3, noise: 0 }
+        }[elo] || { depth: 2, noise: 60 };
+
+        let bestMove = moves[0];
+        let bestScore = Infinity; // AI plays Black (minimizing)
+
+        for (const m of moves) {
+            g.move(m);
+            let score = minimax(g, config.depth - 1, -Infinity, Infinity, true);
+            g.undo();
+
+            if (config.noise > 0) {
+                score += (Math.random() - 0.5) * config.noise;
+            }
+            if (score < bestScore) {
+                bestScore = score;
+                bestMove = m;
+            }
+        }
+        return bestMove;
+    }
+
+    function updateStatus() {
+        if (!game) return;
+        const elo = eloSelect.value;
+        if (game.in_checkmate()) {
+            statusEl.textContent = game.turn() === "w"
+                ? `Checkmate! AI (${elo} Elo) wins.`
+                : `Checkmate! You defeated ${elo} Elo AI! 🏆`;
+        } else if (game.in_draw() || game.in_stalemate()) {
+            statusEl.textContent = "Game drawn!";
+        } else if (aiThinking) {
+            statusEl.textContent = `AI (${elo} Elo) is thinking...`;
+        } else {
+            const chk = game.in_check() ? " — Check!" : "";
+            statusEl.textContent = (game.turn() === "w" ? "Your turn (White)" : `AI (${elo} Elo) turn`) + chk;
+        }
+        const hist = game.history();
+        infoEl.textContent = hist.length ? `Last moves: ${hist.slice(-6).join(" ")}` : "Tap a White piece to move";
+    }
+
+    function renderBoard() {
+        if (!game) return;
+        boardEl.innerHTML = "";
+        const board = game.board();
+        const files = ["a", "b", "c", "d", "e", "f", "g", "h"];
+
+        for (let rIdx = 0; rIdx < 8; rIdx++) {
+            for (let cIdx = 0; cIdx < 8; cIdx++) {
+                const r = flipped ? 7 - rIdx : rIdx;
+                const c = flipped ? 7 - cIdx : cIdx;
+                const sqName = files[c] + (8 - r);
+                const piece = board[r][c];
+
+                const sqEl = document.createElement("div");
+                sqEl.className = "chess-sq " + ((r + c) % 2 === 0 ? "light" : "dark");
+                if (selectedSq === sqName) sqEl.classList.add("selected");
+                if (lastMove && (lastMove.from === sqName || lastMove.to === sqName)) sqEl.classList.add("last-move");
+                if (legalTargets.includes(sqName)) {
+                    sqEl.classList.add("legal");
+                    if (piece) sqEl.classList.add("has-piece");
+                }
+
+                if (piece) {
+                    const span = document.createElement("span");
+                    span.className = piece.color === "w" ? "chess-piece-w" : "chess-piece-b";
+                    span.textContent = UNICODE[piece.color + piece.type];
+                    sqEl.appendChild(span);
+                }
+
+                sqEl.addEventListener("click", () => onSquareClick(sqName));
+                boardEl.appendChild(sqEl);
+            }
+        }
+        updateStatus();
+    }
+
+    function onSquareClick(sqName) {
+        if (!game || aiThinking || game.game_over() || game.turn() !== "w") return;
+
+        if (selectedSq && legalTargets.includes(sqName)) {
+            const move = game.move({ from: selectedSq, to: sqName, promotion: "q" });
+            if (move) {
+                lastMove = { from: move.from, to: move.to };
+                selectedSq = null;
+                legalTargets = [];
+                renderBoard();
+
+                if (!game.game_over()) {
+                    aiThinking = true;
+                    updateStatus();
+                    setTimeout(() => {
+                        const aiMove = chooseBestAIMove(game, parseInt(eloSelect.value, 10));
+                        if (aiMove) {
+                            game.move(aiMove);
+                            lastMove = { from: aiMove.from, to: aiMove.to };
+                        }
+                        aiThinking = false;
+                        renderBoard();
+                    }, 120);
+                }
+                return;
+            }
+        }
+
+        const piece = game.get(sqName);
+        if (piece && piece.color === "w") {
+            selectedSq = sqName;
+            legalTargets = game.moves({ square: sqName, verbose: true }).map(m => m.to);
+        } else {
+            selectedSq = null;
+            legalTargets = [];
+        }
+        renderBoard();
+    }
+
+    function initGame() {
+        if (typeof Chess === "undefined") {
+            statusEl.textContent = "Chess library still loading, try again in a second...";
+            return;
+        }
+        game = new Chess();
+        selectedSq = null;
+        legalTargets = [];
+        lastMove = null;
+        aiThinking = false;
+        renderBoard();
+    }
+
+    openBtn.addEventListener("click", () => {
+        const drawer = document.getElementById("menu-drawer");
+        if (drawer) drawer.classList.add("hidden");
+        modal.classList.remove("hidden");
+        if (!game) initGame();
+        else renderBoard();
+    });
+
+    closeBtn.addEventListener("click", () => modal.classList.add("hidden"));
+    modal.addEventListener("click", (e) => {
+        if (e.target === modal) modal.classList.add("hidden");
+    });
+
+    newBtn.addEventListener("click", initGame);
+    undoBtn.addEventListener("click", () => {
+        if (!game || aiThinking) return;
+        game.undo();
+        game.undo();
+        selectedSq = null;
+        legalTargets = [];
+        lastMove = null;
+        renderBoard();
+    });
+    flipBtn.addEventListener("click", () => {
+        flipped = !flipped;
+        renderBoard();
+    });
+    eloSelect.addEventListener("change", updateStatus);
+})();

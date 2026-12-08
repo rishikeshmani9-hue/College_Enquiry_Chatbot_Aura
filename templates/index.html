@@ -62,6 +62,7 @@
                 <button class="menu-chip" data-query="Who created you?">👨‍💻 Developer Info</button>
             </div>
             <div class="menu-actions">
+                <button id="open-chess-btn" class="menu-action-btn" type="button">♟️ Play Chess (vs AI)</button>
                 <button id="ai-img-preset" class="menu-action-btn" type="button">✨ Generate AI Visual</button>
                 <button id="clear-chat-btn" class="menu-action-btn danger" type="button">🗑️ Clear History</button>
             </div>
@@ -92,6 +93,46 @@
             </div>
         </form>
     </div>
+
+    
+    <!-- Competitive Chess Modal -->
+    <div id="chess-modal" class="chess-modal hidden" role="dialog" aria-modal="true" aria-labelledby="chess-title">
+        <div class="chess-card">
+            <div class="chess-header">
+                <div>
+                    <h2 id="chess-title">♟️ AURA Arena Chess</h2>
+                    <p id="chess-status" class="chess-status">Your turn (White)</p>
+                </div>
+                <button id="close-chess-btn" class="chess-close-btn" type="button" aria-label="Close Chess">✕</button>
+            </div>
+
+            <div class="chess-controls">
+                <label class="elo-label" for="chess-elo">
+                    <span>AI Rating:</span>
+                    <select id="chess-elo">
+                        <option value="800">800 Elo — Beginner</option>
+                        <option value="1200" selected>1200 Elo — Casual</option>
+                        <option value="1600">1600 Elo — Club Player</option>
+                        <option value="2000">2000 Elo — Advanced</option>
+                        <option value="2400">2400 Elo — Master</option>
+                    </select>
+                </label>
+                <div class="chess-btn-group">
+                    <button id="chess-new-btn" type="button">New</button>
+                    <button id="chess-undo-btn" type="button">Undo</button>
+                    <button id="chess-flip-btn" type="button">Flip</button>
+                </div>
+            </div>
+
+            <div id="chess-board" class="chess-board"></div>
+
+            <div class="chess-footer">
+                <span id="chess-captured" class="chess-captured">Select a piece to start playing</span>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script>
 
     <script src="{{ url_for('static', filename='script.js') }}"></script>
 
