@@ -124,6 +124,9 @@ HELP_TEXT = (
 )
 
 
+COLLEGE_INFO["fees"] = COLLEGE_INFO["scholarships"]
+COLLEGE_INFO["ioc"] = COLLEGE_INFO["about"]
+
 def get_offline_response(message: str) -> str:
     msg = message.lower().strip()
 
