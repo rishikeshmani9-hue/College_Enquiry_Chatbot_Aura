@@ -1236,20 +1236,32 @@ chatForm.addEventListener("submit", (e) => {
 })();
 
 // ============================================================================
-// 2. SBTE KERALA DIPLOMA SGPA & CGPA CALCULATOR
-// ============================================================================
+// 2. SBTE KERALA POLYTECHNIC SGPA & CGPA CALCULATOR (S1-S6 SUBJECT PRESETS)
 (function () {
     const openBtn = document.getElementById("open-gpa-btn");
     const closeBtn = document.getElementById("close-gpa-btn");
     const modal = document.getElementById("gpa-modal");
+    const tabSgpaBtn = document.getElementById("tab-sgpa-btn");
+    const tabCgpaBtn = document.getElementById("tab-cgpa-btn");
+    const panelSgpa = document.getElementById("panel-sgpa");
+    const panelCgpa = document.getElementById("panel-cgpa");
+
+    const branchSel = document.getElementById("poly-branch");
+    const semSel = document.getElementById("poly-sem");
+    const loadBtn = document.getElementById("poly-load-btn");
     const rowsEl = document.getElementById("gpa-rows");
     const addRowBtn = document.getElementById("gpa-add-row");
+    const pushCgpaBtn = document.getElementById("push-to-cgpa-btn");
     const resetBtn = document.getElementById("gpa-reset-btn");
-    const prevCgpaEl = document.getElementById("prev-cgpa");
-    const prevCredEl = document.getElementById("prev-credits");
+
+    const sgpaCreditsEl = document.getElementById("sgpa-credits");
     const sgpaValEl = document.getElementById("sgpa-val");
     const sgpaPctEl = document.getElementById("sgpa-pct");
+
+    const cgpaSemRowsEl = document.getElementById("cgpa-sem-rows");
+    const cgpaTotalCredEl = document.getElementById("cgpa-total-cred");
     const cgpaValEl = document.getElementById("cgpa-val");
+    const cgpaPctEl = document.getElementById("cgpa-pct");
 
     if (!openBtn || !modal || !rowsEl) return;
 
@@ -1266,7 +1278,236 @@ chatForm.addEventListener("submit", (e) => {
         { label: "F (0)", gp: 0 }
     ];
 
-    function recalc() {
+    // SBTE Kerala Rev '21 Common S1 & S2 + Branch-Specific S3-S6 Subject & Credit Presets
+    const COMMON_S1 = [
+        ["Communication Skills in English", 3],
+        ["Mathematics I", 4],
+        ["Applied Physics I", 3],
+        ["Applied Chemistry", 3],
+        ["Engineering Graphics", 1.5],
+        ["Applied Physics Lab", 1],
+        ["Applied Chemistry Lab", 1],
+        ["Introduction to IT Systems Lab", 2],
+        ["Engineering Workshop Practice", 1.5],
+        ["Sports and Yoga", 1]
+    ];
+
+    const COMMON_S2 = [
+        ["Mathematics II", 4],
+        ["Applied Physics II", 3],
+        ["Environmental Science", 3],
+        ["Fundamentals of Electrical & Electronics", 3],
+        ["Problem Solving & Programming (C)", 3],
+        ["Communication Skills Lab", 1.5],
+        ["Applied Physics II Lab", 1],
+        ["FEEE Lab", 1.5],
+        ["Programming in C Lab", 1.5]
+    ];
+
+    const BRANCH_SUBJECTS = {
+        CT: {
+            3: [
+                ["Computer Organisation", 4],
+                ["Programming in C", 3],
+                ["Database Management Systems", 3],
+                ["Digital Computer Fundamentals", 3],
+                ["Programming in C Lab", 1.5],
+                ["Database Management System Lab", 1.5],
+                ["Digital Computer Fundamentals Lab", 1.5],
+                ["Web Technology Lab", 2.5]
+            ],
+            4: [
+                ["Object Oriented Programming (Java)", 4],
+                ["Data Structures", 4],
+                ["Operating Systems", 3],
+                ["Computer Networks", 3],
+                ["OOP Lab", 1.5],
+                ["Data Structures Lab", 1.5],
+                ["System Administration Lab", 1.5],
+                ["Minor Project", 2]
+            ],
+            5: [
+                ["Project Management & Software Engg", 3],
+                ["Embedded Systems & IoT", 4],
+                ["Program Elective I", 3],
+                ["Open Elective", 3],
+                ["Embedded Systems & IoT Lab", 1.5],
+                ["Elective Lab", 1.5],
+                ["Seminar", 1],
+                ["Major Project (Phase I)", 2]
+            ],
+            6: [
+                ["Entrepreneurship & Startup", 3],
+                ["Program Elective II", 3],
+                ["Program Elective III", 3],
+                ["Indian Constitution", 2],
+                ["Full Stack / Cloud Lab", 2],
+                ["Major Project (Phase II)", 5]
+            ]
+        },
+        EL: {
+            3: [
+                ["Electronic Circuits", 4],
+                ["Digital Electronics", 4],
+                ["Electronic Measurements & Instrumentation", 3],
+                ["Network Analysis", 3],
+                ["Electronic Circuits Lab", 1.5],
+                ["Digital Electronics Lab", 1.5],
+                ["PCB & Workshop Lab", 2]
+            ],
+            4: [
+                ["Microcontrollers & Applications", 4],
+                ["Linear Integrated Circuits", 4],
+                ["Communication Engineering", 3],
+                ["Industrial Electronics & PLC", 3],
+                ["Microcontroller Lab", 1.5],
+                ["LIC Lab", 1.5],
+                ["Minor Project", 2]
+            ],
+            5: [
+                ["Embedded Systems", 4],
+                ["Optical & Microwave Communication", 3],
+                ["Program Elective I", 3],
+                ["Open Elective", 3],
+                ["Embedded Lab", 1.5],
+                ["Communication Lab", 1.5],
+                ["Major Project (Phase I)", 2]
+            ],
+            6: [
+                ["Entrepreneurship & Startup", 3],
+                ["Program Elective II", 3],
+                ["Program Elective III", 3],
+                ["Indian Constitution", 2],
+                ["VLSI / IoT Lab", 2],
+                ["Major Project (Phase II)", 5]
+            ]
+        },
+        EEE: {
+            3: [
+                ["DC Machines & Transformers", 4],
+                ["Electric Circuits & Networks", 4],
+                ["Electrical Measurements", 3],
+                ["Analog & Digital Electronics", 3],
+                ["DC Machines Lab", 1.5],
+                ["Electrical Workshop & Wiring", 2],
+                ["Electronics Lab", 1.5]
+            ],
+            4: [
+                ["Induction & Synchronous Machines", 4],
+                ["Power Electronics", 4],
+                ["Transmission & Distribution", 3],
+                ["Electrical Estimation & Costing", 3],
+                ["AC Machines Lab", 1.5],
+                ["Power Electronics Lab", 1.5],
+                ["Minor Project", 2]
+            ],
+            5: [
+                ["Switchgear & Protection", 4],
+                ["Renewable Energy & Solar PV", 3],
+                ["Program Elective I", 3],
+                ["Open Elective", 3],
+                ["Solar & Drives Lab", 1.5],
+                ["CAD & Simulation Lab", 1.5],
+                ["Major Project (Phase I)", 2]
+            ],
+            6: [
+                ["Entrepreneurship & Startup", 3],
+                ["Program Elective II", 3],
+                ["Program Elective III", 3],
+                ["Indian Constitution", 2],
+                ["Industrial Automation Lab", 2],
+                ["Major Project (Phase II)", 5]
+            ]
+        },
+        BM: {
+            3: [
+                ["Human Anatomy & Physiology", 4],
+                ["Biomedical Sensors & Transducers", 4],
+                ["Analog & Digital Circuits", 3],
+                ["Medical Instrumentation I", 3],
+                ["Biomedical Instrumentation Lab", 1.5],
+                ["Circuits Lab", 1.5],
+                ["Clinical Calibration Lab", 2]
+            ],
+            4: [
+                ["Medical Instrumentation II", 4],
+                ["Microcontrollers in Medicine", 4],
+                ["Medical Imaging Systems", 3],
+                ["Hospital Safety & Management", 3],
+                ["Medical Signal Processing Lab", 1.5],
+                ["Microcontroller Lab", 1.5],
+                ["Minor Project", 2]
+            ],
+            5: [
+                ["Therapeutic & ICU Equipment", 4],
+                ["Biomaterials & Biomechanics", 3],
+                ["Program Elective I", 3],
+                ["Open Elective", 3],
+                ["Diagnostic Equipment Lab", 1.5],
+                ["Hospital Internship / Lab", 1.5],
+                ["Major Project (Phase I)", 2]
+            ],
+            6: [
+                ["Entrepreneurship & Startup", 3],
+                ["Program Elective II", 3],
+                ["Program Elective III", 3],
+                ["Indian Constitution", 2],
+                ["Biomedical Servicing Lab", 2],
+                ["Major Project (Phase II)", 5]
+            ]
+        },
+        RPA: {
+            3: [
+                ["Industrial Robotics Fundamentals", 4],
+                ["Sensors, Actuators & Pneumatics", 4],
+                ["Digital Electronics & PLC", 3],
+                ["Python for Automation", 3],
+                ["Industrial Robotics Lab", 1.5],
+                ["Sensor & Pneumatics Lab", 1.5],
+                ["Python Automation Lab", 2]
+            ],
+            4: [
+                ["PLC & SCADA Systems", 4],
+                ["Robotic Process Automation (UiPath)", 4],
+                ["Mechatronics & Drives", 3],
+                ["Machine Vision Basics", 3],
+                ["PLC & SCADA Lab", 1.5],
+                ["UiPath RPA Lab", 1.5],
+                ["Minor Project", 2]
+            ],
+            5: [
+                ["Industrial IoT & Smart Factory", 4],
+                ["Robot Kinematics & Control", 3],
+                ["Program Elective I", 3],
+                ["Open Elective", 3],
+                ["Robotics Simulation Lab", 1.5],
+                ["RPA Workflow Lab", 1.5],
+                ["Major Project (Phase I)", 2]
+            ],
+            6: [
+                ["Entrepreneurship & Startup", 3],
+                ["Program Elective II", 3],
+                ["Program Elective III", 3],
+                ["Indian Constitution", 2],
+                ["Smart Automation Lab", 2],
+                ["Major Project (Phase II)", 5]
+            ]
+        }
+    };
+
+    const DEFAULT_SEM_CREDITS = { 1: 21, 2: 21.5, 3: 20, 4: 20.5, 5: 19, 6: 18 };
+
+    function switchTab(tab) {
+        const isSgpa = tab === "sgpa";
+        panelSgpa.classList.toggle("hidden", !isSgpa);
+        panelCgpa.classList.toggle("hidden", isSgpa);
+        tabSgpaBtn.style.borderColor = isSgpa ? "#38bdf8" : "rgba(255,255,255,0.16)";
+        tabSgpaBtn.style.background = isSgpa ? "rgba(56,189,248,0.22)" : "rgba(30,41,59,0.65)";
+        tabCgpaBtn.style.borderColor = !isSgpa ? "#4ade80" : "rgba(255,255,255,0.16)";
+        tabCgpaBtn.style.background = !isSgpa ? "rgba(34,197,94,0.22)" : "rgba(30,41,59,0.65)";
+    }
+
+    function recalcSGPA() {
         let totalCredits = 0;
         let totalPoints = 0;
         rowsEl.querySelectorAll(".gpa-row").forEach((row) => {
@@ -1279,69 +1520,121 @@ chatForm.addEventListener("submit", (e) => {
         });
 
         const sgpa = totalCredits > 0 ? totalPoints / totalCredits : 0;
-        sgpaValEl.textContent = sgpa.toFixed(2);
-        // Standard SBTE Kerala conversion: (SGPA - 0.5) * 10
         const pct = sgpa > 0 ? Math.max(0, (sgpa - 0.5) * 10) : 0;
+        sgpaCreditsEl.textContent = totalCredits % 1 === 0 ? totalCredits : totalCredits.toFixed(1);
+        sgpaValEl.textContent = sgpa.toFixed(2);
         sgpaPctEl.textContent = pct.toFixed(1) + "%";
-
-        const pCgpa = parseFloat(prevCgpaEl.value);
-        const pCred = parseFloat(prevCredEl.value);
-        if (!isNaN(pCgpa) && !isNaN(pCred) && pCred > 0 && totalCredits > 0) {
-            const cgpa = ((pCgpa * pCred) + totalPoints) / (pCred + totalCredits);
-            cgpaValEl.textContent = cgpa.toFixed(2);
-        } else {
-            cgpaValEl.textContent = totalCredits > 0 ? sgpa.toFixed(2) : "—";
-        }
+        return { sgpa, totalCredits };
     }
 
-    function addSubjectRow(name = "", cred = 4, defaultGp = 9) {
+    function addSubjectRow(name = "", cred = 3, defaultGp = 9) {
         const idx = rowsEl.children.length + 1;
         const row = document.createElement("div");
         row.className = "gpa-row";
         row.style.cssText = "display:flex;gap:6px;align-items:center;";
         const opts = GRADES.map(g => `<option value="${g.gp}" ${g.gp === defaultGp ? "selected" : ""}>${g.label}</option>`).join("");
         row.innerHTML = `
-            <input type="text" value="${name || "Subject " + idx}" placeholder="Subject" style="flex:2;min-width:0;background:#1e293b;border:1px solid rgba(255,255,255,0.16);color:#f8fafc;border-radius:8px;padding:6px 8px;font-size:12px;">
-            <input class="gpa-cred" type="number" min="1" max="10" step="0.5" value="${cred}" title="Credits" style="width:58px;background:#1e293b;border:1px solid rgba(255,255,255,0.16);color:#f8fafc;border-radius:8px;padding:6px 8px;font-size:12px;text-align:center;">
-            <select class="gpa-grade" style="width:88px;background:#1e293b;border:1px solid rgba(255,255,255,0.16);color:#38bdf8;border-radius:8px;padding:6px 6px;font-size:12px;font-weight:600;">${opts}</select>
+            <input type="text" value="${name || "Subject " + idx}" placeholder="Subject Name" style="flex:2;min-width:0;background:#1e293b;border:1px solid rgba(255,255,255,0.16);color:#f8fafc;border-radius:8px;padding:6px 8px;font-size:12px;">
+            <input class="gpa-cred" type="number" min="0.5" max="10" step="0.5" value="${cred}" title="Credits" style="width:54px;background:#1e293b;border:1px solid rgba(255,255,255,0.16);color:#f8fafc;border-radius:8px;padding:6px 6px;font-size:12px;text-align:center;">
+            <select class="gpa-grade" style="width:86px;background:#1e293b;border:1px solid rgba(255,255,255,0.16);color:#38bdf8;border-radius:8px;padding:6px 6px;font-size:12px;font-weight:600;">${opts}</select>
             <button type="button" class="gpa-del" title="Remove" style="background:rgba(239,68,68,0.16);border:1px solid rgba(239,68,68,0.35);color:#fca5a5;border-radius:8px;padding:5px 8px;font-size:12px;cursor:pointer;">✕</button>
         `;
-        row.querySelector(".gpa-cred").addEventListener("input", recalc);
-        row.querySelector(".gpa-grade").addEventListener("change", recalc);
+        row.querySelector(".gpa-cred").addEventListener("input", recalcSGPA);
+        row.querySelector(".gpa-grade").addEventListener("change", recalcSGPA);
         row.querySelector(".gpa-del").addEventListener("click", () => {
             row.remove();
-            recalc();
+            recalcSGPA();
         });
         rowsEl.appendChild(row);
-        recalc();
+        recalcSGPA();
     }
 
-    function resetCalc() {
+    function loadSemesterPreset() {
+        const br = branchSel.value;
+        const sem = parseInt(semSel.value, 10);
+        let list = [];
+        if (sem === 1) list = COMMON_S1;
+        else if (sem === 2) list = COMMON_S2;
+        else list = (BRANCH_SUBJECTS[br] && BRANCH_SUBJECTS[br][sem]) || COMMON_S1;
+
         rowsEl.innerHTML = "";
-        [
-            ["Theory 1", 4, 9],
-            ["Theory 2", 4, 9],
-            ["Theory 3", 3, 8.5],
-            ["Lab 1", 2, 10],
-            ["Lab 2", 2, 9]
-        ].forEach(([n, c, g]) => addSubjectRow(n, c, g));
+        list.forEach(([subj, cred]) => addSubjectRow(subj, cred, 9));
+    }
+
+    function buildCgpaRows() {
+        if (!cgpaSemRowsEl || cgpaSemRowsEl.children.length) return;
+        for (let s = 1; s <= 6; s++) {
+            const row = document.createElement("div");
+            row.className = "cgpa-sem-row";
+            row.style.cssText = "display:grid;grid-template-columns:95px 1fr 1fr;gap:8px;align-items:center;";
+            row.innerHTML = `
+                <span style="font-size:12px;font-weight:700;color:#cbd5e1;">Semester ${s}</span>
+                <input class="sem-sgpa-in" data-sem="${s}" type="number" step="0.01" min="0" max="10" placeholder="SGPA (e.g. 8.77)" style="background:#1e293b;border:1px solid rgba(255,255,255,0.16);color:#38bdf8;border-radius:8px;padding:6px 8px;font-size:12px;font-weight:600;">
+                <input class="sem-cred-in" data-sem="${s}" type="number" step="0.5" min="1" max="35" value="${DEFAULT_SEM_CREDITS[s]}" placeholder="Credits" style="background:#1e293b;border:1px solid rgba(255,255,255,0.16);color:#f8fafc;border-radius:8px;padding:6px 8px;font-size:12px;">
+            `;
+            row.querySelector(".sem-sgpa-in").addEventListener("input", recalcCGPA);
+            row.querySelector(".sem-cred-in").addEventListener("input", recalcCGPA);
+            cgpaSemRowsEl.appendChild(row);
+        }
+    }
+
+    function recalcCGPA() {
+        let sumCred = 0;
+        let sumWeighted = 0;
+        cgpaSemRowsEl.querySelectorAll(".cgpa-sem-row").forEach((row) => {
+            const sgpa = parseFloat(row.querySelector(".sem-sgpa-in").value);
+            const cred = parseFloat(row.querySelector(".sem-cred-in").value);
+            if (!isNaN(sgpa) && sgpa > 0 && !isNaN(cred) && cred > 0) {
+                sumCred += cred;
+                sumWeighted += sgpa * cred;
+            }
+        });
+        const cgpa = sumCred > 0 ? sumWeighted / sumCred : 0;
+        const pct = cgpa > 0 ? Math.max(0, (cgpa - 0.5) * 10) : 0;
+        cgpaTotalCredEl.textContent = sumCred % 1 === 0 ? sumCred : sumCred.toFixed(1);
+        cgpaValEl.textContent = cgpa.toFixed(2);
+        cgpaPctEl.textContent = pct.toFixed(1) + "%";
     }
 
     openBtn.addEventListener("click", () => {
         const drawer = document.getElementById("menu-drawer");
         if (drawer) drawer.classList.add("hidden");
         modal.classList.remove("hidden");
-        if (!rowsEl.children.length) resetCalc();
+        buildCgpaRows();
+        if (!rowsEl.children.length) loadSemesterPreset();
     });
+
     closeBtn.addEventListener("click", () => modal.classList.add("hidden"));
     modal.addEventListener("click", (e) => { if (e.target === modal) modal.classList.add("hidden"); });
+
+    tabSgpaBtn.addEventListener("click", () => switchTab("sgpa"));
+    tabCgpaBtn.addEventListener("click", () => switchTab("cgpa"));
+
+    loadBtn.addEventListener("click", loadSemesterPreset);
+    semSel.addEventListener("change", loadSemesterPreset);
+    branchSel.addEventListener("change", loadSemesterPreset);
+
     addRowBtn.addEventListener("click", () => addSubjectRow("", 3, 9));
-    resetBtn.addEventListener("click", resetCalc);
-    prevCgpaEl.addEventListener("input", recalc);
-    prevCredEl.addEventListener("input", recalc);
+    resetBtn.addEventListener("click", () => {
+        rowsEl.innerHTML = "";
+        addSubjectRow("Subject 1", 4, 9);
+    });
+
+    pushCgpaBtn.addEventListener("click", () => {
+        buildCgpaRows();
+        const { sgpa, totalCredits } = recalcSGPA();
+        const sem = semSel.value;
+        const sgpaInput = cgpaSemRowsEl.querySelector(`.sem-sgpa-in[data-sem="${sem}"]`);
+        const credInput = cgpaSemRowsEl.querySelector(`.sem-cred-in[data-sem="${sem}"]`);
+        if (sgpaInput && totalCredits > 0) {
+            sgpaInput.value = sgpa.toFixed(2);
+            if (credInput) credInput.value = totalCredits;
+            recalcCGPA();
+            switchTab("cgpa");
+        }
+    });
 })();
 
-// ============================================================================
 // 3. LIVE WEBSITE SYNC BUTTON (kkmmptc.com)
 // ============================================================================
 (function () {
