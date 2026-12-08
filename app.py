@@ -20,6 +20,43 @@ CF_API_TOKEN = os.getenv("CF_API_TOKEN", "").strip()
 COLLEGE_NAME = "K. Karunakaran Memorial Model Polytechnic College (KKMMPTC), Mala"
 CREATOR_CREDIT = "I was created by M Rishikesh Mani with the help of Gemini."
 
+
+import urllib.request
+import html as html_lib
+
+def sync_kkmmptc_website():
+    """Fetch latest announcements, tickers, and updates live from https://kkmmptc.com"""
+    try:
+        req = urllib.request.Request(
+            "https://kkmmptc.com/",
+            headers={"User-Agent": "Mozilla/5.0 (AURA-KKMMPTC-Assistant)"}
+        )
+        with urllib.request.urlopen(req, timeout=8) as resp:
+            raw = resp.read().decode("utf-8", errors="ignore")
+
+        # Extract clean visible text snippets from marquee/notices/links
+        cleaned = re.sub(r"<script.*?</script>|<style.*?</style>", " ", raw, flags=re.DOTALL | re.IGNORECASE)
+        tags = re.findall(r">(.*?)<", cleaned, flags=re.DOTALL)
+        highlights = []
+        keywords = ("timetable", "exam", "admission", "notification", "workshop", "2026", "2027", "result", "circular", "semester", "first aid", "ai ")
+        for t in tags:
+            txt = " ".join(html_lib.unescape(t).split()).strip(" •|-–")
+            if 18 <= len(txt) <= 180 and any(k in txt.lower() for k in keywords):
+                if txt not in highlights:
+                    highlights.append(txt)
+
+        ts = datetime.now().strftime("%d %b %Y, %I:%M %p")
+        if highlights:
+            top_items = "\n".join(f"• {item}" for item in highlights[:7])
+            COLLEGE_INFO["notices"] = (
+                f"**Live Synced Notices & Events from kkmmptc.com** *(Synced: {ts})*\n"
+                f"{top_items}"
+            )
+            return True, f"Synced {len(highlights[:7])} live items from kkmmptc.com at {ts}"
+        return True, f"Connected to kkmmptc.com at {ts} (no new ticker items beyond cached notices)"
+    except Exception as e:
+        return False, f"Offline / sync skipped ({e})"
+
 COLLEGE_INFO = {
     "about": (
         "**About K. Karunakaran Memorial Model Polytechnic College (KKMMPTC), Kallettumkara**\n"
@@ -288,6 +325,7 @@ def ask_gemini_online(user_message: str, history: list) -> str | None:
         f"{COLLEGE_NAME}. If anyone asks who created, built, or developed you, always state: "
         f"\"{CREATOR_CREDIT}\"\n"
         f"Use these verified facts whenever asked about the college:\n"
+        "Language Rule: Reply in the exact language/script used by the user — English, Malayalam (മലയാളം), or Manglish (Malayalam written in English letters). Keep facts 100% accurate to KKMMPTC Kallettumkara.\n"
         f"- About: {COLLEGE_INFO['about']}\n"
         f"- Courses: {COLLEGE_INFO['courses']}\n"
         f"- Admissions: {COLLEGE_INFO['admissions']}\n"
@@ -418,5 +456,12 @@ def chat():
     return jsonify({"reply": offline_reply, "mode": "offline"})
 
 
+
+@app.route("/sync", methods=["POST", "GET"])
+def sync_site():
+    ok, msg = sync_kkmmptc_website()
+    return jsonify({"ok": ok, "message": msg, "notices": COLLEGE_INFO["notices"]})
+
 if __name__ == "__main__":
+    sync_kkmmptc_website()
     app.run(host="0.0.0.0", port=5000, debug=True)

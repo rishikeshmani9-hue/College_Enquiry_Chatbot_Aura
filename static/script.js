@@ -1146,3 +1146,233 @@ chatForm.addEventListener("submit", (e) => {
     newBtn.addEventListener("click", initLudo);
     modeSelect.addEventListener("change", initLudo);
 })();
+
+
+// ============================================================================
+// 1. VOICE INPUT (ENGLISH / MALAYALAM) + VOICE READOUT (TTS)
+// ============================================================================
+(function () {
+    const micBtn = document.getElementById("mic-btn");
+    const langBtn = document.getElementById("voice-lang-btn");
+    const ttsBtn = document.getElementById("tts-toggle-btn");
+    const inputEl = document.getElementById("user-input");
+    const formEl = document.getElementById("chat-form");
+    const chatBox = document.getElementById("chat-box");
+
+    let voiceLang = "en-IN";
+    let ttsEnabled = false;
+
+    if (langBtn && inputEl) {
+        langBtn.addEventListener("click", () => {
+            voiceLang = voiceLang === "en-IN" ? "ml-IN" : "en-IN";
+            langBtn.textContent = voiceLang === "en-IN" ? "EN" : "ML";
+            inputEl.placeholder = voiceLang === "en-IN"
+                ? "Ask AURA in English, Malayalam or Manglish..."
+                : "മലയാളത്തിൽ സംസാരിക്കൂ അല്ലെങ്കിൽ ടൈപ്പ് ചെയ്യൂ...";
+        });
+    }
+
+    if (ttsBtn) {
+        ttsBtn.addEventListener("click", () => {
+            ttsEnabled = !ttsEnabled;
+            ttsBtn.textContent = ttsEnabled ? "🔊 Voice On" : "🔇 Voice Off";
+            ttsBtn.classList.toggle("active", ttsEnabled);
+            if (!ttsEnabled && "speechSynthesis" in window) {
+                window.speechSynthesis.cancel();
+            }
+        });
+    }
+
+    // Speak new bot responses aloud when Voice On is enabled
+    if (chatBox && "speechSynthesis" in window) {
+        const speakObserver = new MutationObserver((mutations) => {
+            if (!ttsEnabled) return;
+            for (const m of mutations) {
+                m.addedNodes.forEach((node) => {
+                    if (node.nodeType === 1 && node.classList && node.classList.contains("bot-message")) {
+                        const text = (node.innerText || "").replace(/[*#•]/g, "").trim();
+                        if (!text) return;
+                        window.speechSynthesis.cancel();
+                        const utter = new SpeechSynthesisUtterance(text.slice(0, 450));
+                        utter.lang = /[\u0D00-\u0D7F]/.test(text) ? "ml-IN" : "en-IN";
+                        utter.rate = 1.02;
+                        window.speechSynthesis.speak(utter);
+                    }
+                });
+            }
+        });
+        speakObserver.observe(chatBox, { childList: true });
+    }
+
+    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (micBtn && SpeechRec && inputEl && formEl) {
+        const recognition = new SpeechRec();
+        recognition.interimResults = false;
+        recognition.maxAlternatives = 1;
+
+        micBtn.addEventListener("click", () => {
+            if (micBtn.classList.contains("listening")) {
+                recognition.stop();
+                return;
+            }
+            recognition.lang = voiceLang;
+            micBtn.classList.add("listening");
+            recognition.start();
+        });
+
+        recognition.onresult = (event) => {
+            const transcript = event.results[0][0].transcript;
+            inputEl.value = transcript;
+            micBtn.classList.remove("listening");
+            formEl.dispatchEvent(new Event("submit", { cancelable: true, bubbles: true }));
+        };
+
+        recognition.onerror = () => micBtn.classList.remove("listening");
+        recognition.onend = () => micBtn.classList.remove("listening");
+    } else if (micBtn) {
+        micBtn.title = "Voice input not supported in this browser";
+        micBtn.style.opacity = "0.45";
+    }
+})();
+
+// ============================================================================
+// 2. SBTE KERALA DIPLOMA SGPA & CGPA CALCULATOR
+// ============================================================================
+(function () {
+    const openBtn = document.getElementById("open-gpa-btn");
+    const closeBtn = document.getElementById("close-gpa-btn");
+    const modal = document.getElementById("gpa-modal");
+    const rowsEl = document.getElementById("gpa-rows");
+    const addRowBtn = document.getElementById("gpa-add-row");
+    const resetBtn = document.getElementById("gpa-reset-btn");
+    const prevCgpaEl = document.getElementById("prev-cgpa");
+    const prevCredEl = document.getElementById("prev-credits");
+    const sgpaValEl = document.getElementById("sgpa-val");
+    const sgpaPctEl = document.getElementById("sgpa-pct");
+    const cgpaValEl = document.getElementById("cgpa-val");
+
+    if (!openBtn || !modal || !rowsEl) return;
+
+    const GRADES = [
+        { label: "S (10)", gp: 10 },
+        { label: "A+ (9)", gp: 9 },
+        { label: "A (8.5)", gp: 8.5 },
+        { label: "B+ (8)", gp: 8 },
+        { label: "B (7.5)", gp: 7.5 },
+        { label: "C+ (7)", gp: 7 },
+        { label: "C (6.5)", gp: 6.5 },
+        { label: "D (6)", gp: 6 },
+        { label: "P (5.5)", gp: 5.5 },
+        { label: "F (0)", gp: 0 }
+    ];
+
+    function recalc() {
+        let totalCredits = 0;
+        let totalPoints = 0;
+        rowsEl.querySelectorAll(".gpa-row").forEach((row) => {
+            const cred = parseFloat(row.querySelector(".gpa-cred").value) || 0;
+            const gp = parseFloat(row.querySelector(".gpa-grade").value) || 0;
+            if (cred > 0) {
+                totalCredits += cred;
+                totalPoints += cred * gp;
+            }
+        });
+
+        const sgpa = totalCredits > 0 ? totalPoints / totalCredits : 0;
+        sgpaValEl.textContent = sgpa.toFixed(2);
+        // Standard SBTE Kerala conversion: (SGPA - 0.5) * 10
+        const pct = sgpa > 0 ? Math.max(0, (sgpa - 0.5) * 10) : 0;
+        sgpaPctEl.textContent = pct.toFixed(1) + "%";
+
+        const pCgpa = parseFloat(prevCgpaEl.value);
+        const pCred = parseFloat(prevCredEl.value);
+        if (!isNaN(pCgpa) && !isNaN(pCred) && pCred > 0 && totalCredits > 0) {
+            const cgpa = ((pCgpa * pCred) + totalPoints) / (pCred + totalCredits);
+            cgpaValEl.textContent = cgpa.toFixed(2);
+        } else {
+            cgpaValEl.textContent = totalCredits > 0 ? sgpa.toFixed(2) : "—";
+        }
+    }
+
+    function addSubjectRow(name = "", cred = 4, defaultGp = 9) {
+        const idx = rowsEl.children.length + 1;
+        const row = document.createElement("div");
+        row.className = "gpa-row";
+        row.style.cssText = "display:flex;gap:6px;align-items:center;";
+        const opts = GRADES.map(g => `<option value="${g.gp}" ${g.gp === defaultGp ? "selected" : ""}>${g.label}</option>`).join("");
+        row.innerHTML = `
+            <input type="text" value="${name || "Subject " + idx}" placeholder="Subject" style="flex:2;min-width:0;background:#1e293b;border:1px solid rgba(255,255,255,0.16);color:#f8fafc;border-radius:8px;padding:6px 8px;font-size:12px;">
+            <input class="gpa-cred" type="number" min="1" max="10" step="0.5" value="${cred}" title="Credits" style="width:58px;background:#1e293b;border:1px solid rgba(255,255,255,0.16);color:#f8fafc;border-radius:8px;padding:6px 8px;font-size:12px;text-align:center;">
+            <select class="gpa-grade" style="width:88px;background:#1e293b;border:1px solid rgba(255,255,255,0.16);color:#38bdf8;border-radius:8px;padding:6px 6px;font-size:12px;font-weight:600;">${opts}</select>
+            <button type="button" class="gpa-del" title="Remove" style="background:rgba(239,68,68,0.16);border:1px solid rgba(239,68,68,0.35);color:#fca5a5;border-radius:8px;padding:5px 8px;font-size:12px;cursor:pointer;">✕</button>
+        `;
+        row.querySelector(".gpa-cred").addEventListener("input", recalc);
+        row.querySelector(".gpa-grade").addEventListener("change", recalc);
+        row.querySelector(".gpa-del").addEventListener("click", () => {
+            row.remove();
+            recalc();
+        });
+        rowsEl.appendChild(row);
+        recalc();
+    }
+
+    function resetCalc() {
+        rowsEl.innerHTML = "";
+        [
+            ["Theory 1", 4, 9],
+            ["Theory 2", 4, 9],
+            ["Theory 3", 3, 8.5],
+            ["Lab 1", 2, 10],
+            ["Lab 2", 2, 9]
+        ].forEach(([n, c, g]) => addSubjectRow(n, c, g));
+    }
+
+    openBtn.addEventListener("click", () => {
+        const drawer = document.getElementById("menu-drawer");
+        if (drawer) drawer.classList.add("hidden");
+        modal.classList.remove("hidden");
+        if (!rowsEl.children.length) resetCalc();
+    });
+    closeBtn.addEventListener("click", () => modal.classList.add("hidden"));
+    modal.addEventListener("click", (e) => { if (e.target === modal) modal.classList.add("hidden"); });
+    addRowBtn.addEventListener("click", () => addSubjectRow("", 3, 9));
+    resetBtn.addEventListener("click", resetCalc);
+    prevCgpaEl.addEventListener("input", recalc);
+    prevCredEl.addEventListener("input", recalc);
+})();
+
+// ============================================================================
+// 3. LIVE WEBSITE SYNC BUTTON (kkmmptc.com)
+// ============================================================================
+(function () {
+    const syncBtn = document.getElementById("sync-site-btn");
+    const chatBox = document.getElementById("chat-box");
+    if (!syncBtn || !chatBox) return;
+
+    syncBtn.addEventListener("click", async () => {
+        const drawer = document.getElementById("menu-drawer");
+        if (drawer) drawer.classList.add("hidden");
+
+        const origText = syncBtn.textContent;
+        syncBtn.textContent = "⏳ Syncing...";
+        syncBtn.disabled = true;
+
+        try {
+            const res = await fetch("/sync", { method: "POST" });
+            const data = await res.json();
+            const msg = document.createElement("div");
+            msg.className = "message bot-message";
+            msg.innerHTML = `<div class="bubble"><strong>🔄 Website Sync Status</strong><br>${data.message}<br><br>${data.notices.replace(/\n/g, "<br>")}</div>`;
+            chatBox.appendChild(msg);
+            chatBox.scrollTop = chatBox.scrollHeight;
+        } catch (err) {
+            const msg = document.createElement("div");
+            msg.className = "message bot-message";
+            msg.innerHTML = `<div class="bubble">⚠️ Could not reach kkmmptc.com right now — using cached 2026 campus data.</div>`;
+            chatBox.appendChild(msg);
+        } finally {
+            syncBtn.textContent = origText;
+            syncBtn.disabled = false;
+        }
+    });
+})();

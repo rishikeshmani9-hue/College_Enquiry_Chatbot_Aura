@@ -1280,3 +1280,21 @@ body {
 .f6 .pip:nth-child(4) { grid-area: 2 / 3; }
 .f6 .pip:nth-child(5) { grid-area: 3 / 1; }
 .f6 .pip:nth-child(6) { grid-area: 3 / 3; }
+
+
+/* Voice Mic Pulse & TTS Active State */
+#mic-btn.listening {
+    color: #ef4444 !important;
+    animation: micPulse 0.9s infinite alternate;
+}
+
+@keyframes micPulse {
+    from { transform: scale(1); text-shadow: 0 0 4px rgba(239, 68, 68, 0.5); }
+    to   { transform: scale(1.28); text-shadow: 0 0 14px rgba(239, 68, 68, 0.95); }
+}
+
+#tts-toggle-btn.active {
+    border-color: #38bdf8 !important;
+    color: #38bdf8 !important;
+    background: rgba(56, 189, 248, 0.16) !important;
+}
