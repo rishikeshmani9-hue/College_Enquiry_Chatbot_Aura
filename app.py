@@ -59,6 +59,13 @@ COLLEGE_INFO = {
         "• Online Admission Portal: https://www.polyadmission.org\n"
         "• Admission Desk: 0480-2720746 | Mobile: +91 8547005080 | Email: mptmala.ihrd@gmail.com (Mon–Sat, 9 AM – 4 PM)"
     ),
+    "admissions": (
+        "**Admissions & Lateral Entry (2026–27)**\n"
+        "• Regular Diploma (1st Year): Based on SSLC / THSLC marks through DTE Kerala centralized admission.\n"
+        "• Lateral Entry (Direct 2nd Year): Open to +2 (VHSE / Science) and ITI candidates.\n"
+        "• Online Admission Portal: https://www.polyadmission.org\n"
+        "• Admission Desk: 0480-2720746 | Mobile: +91 8547005080 | Email: mptmala.ihrd@gmail.com (Mon–Sat, 9 AM – 4 PM)"
+    ),
     "scholarships": (
         "**Scholarships & Fee Concessions**\n"
         "• e-Grantz (SC Department) & e-Grantz for Fisheries\n"
@@ -68,11 +75,21 @@ COLLEGE_INFO = {
         "• Vidya Samunnadhi Scholarship\n"
         "• Yashasvi Scholarship (AICTE)"
     ),
+    "fees": (
+        "**Fees, Scholarships & Concessions**\n"
+        "• Government / IHRD regulated diploma fee structure with full fee concessions for eligible categories.\n"
+        "• Scholarships: e-Grantz (SC & Fisheries), APJ Abdul Kalam Scholarship, Snehapoorvam, Merit Scholarship (NSP), Vidya Samunnadhi & Yashasvi (AICTE)."
+    ),
     "placements": (
         "**Placements & Industry on Campus (IOC) — 92% Placement Rate**\n"
         "• Industry on Campus (IOC): Under the IHRD IOC scheme, campus lab units operate as real industrial production & servicing facilities where diploma students earn stipends while learning.\n"
         "• Top Recruiters & Industrial Partners: KELTRON, TCS Technical, V-GUARD, AGAPPE Diagnostics, NeST Digital, BPL Telecom, Lightner Power Control Pvt. Ltd., and Pilotsmith (India) Pvt. Ltd.\n"
         "• Placement Cell Contact: 0480-2720746 / 8547005080 | placement.mptmala@ihrd.ac.in"
+    ),
+    "industry": (
+        "**Placements & Industry on Campus (IOC) — 92% Placement Rate**\n"
+        "• Industry on Campus (IOC): Campus lab units operate as real industrial production & servicing facilities under the Earn-while-you-learn model.\n"
+        "• Partners: KELTRON, TCS Technical, V-GUARD, AGAPPE Diagnostics, NeST Digital, BPL Telecom, Lightner Power Control Pvt. Ltd., and Pilotsmith (India) Pvt. Ltd."
     ),
     "activities": (
         "**Campus Clubs, Cells & Student Activities**\n"
