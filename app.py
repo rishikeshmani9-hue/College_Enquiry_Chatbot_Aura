@@ -1,3 +1,4 @@
+import re
 from datetime import datetime
 import base64
 import os
@@ -26,6 +27,7 @@ import html as html_lib
 
 def sync_kkmmptc_website():
     """Fetch latest announcements, tickers, and updates live from https://kkmmptc.com"""
+    import re
     try:
         req = urllib.request.Request(
             "https://kkmmptc.com/",
