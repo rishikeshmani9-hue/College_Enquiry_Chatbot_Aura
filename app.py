@@ -21,47 +21,132 @@ CREATOR_CREDIT = "I was created by M Rishikesh Mani with the help of Gemini."
 
 COLLEGE_INFO = {
     "about": (
-        "Established in 1993 across 12.375 acres at Kallettumkara, Mala, KKMMPTC is managed by "
-        "IHRD (Govt. of Kerala), approved by AICTE, and affiliated to SBTE Kerala. "
-        "Vision: Creating professionals with excellent technical skills and social commitment."
+        "**About K. Karunakaran Memorial Model Polytechnic College (KKMMPTC), Mala**
+"
+        "• Established: 1993 under IHRD (Government of Kerala Undertaking)
+"
+        "• Campus: 12.375-acre lush green campus at Kallettumkara P.O., Thrissur District, Kerala – 680 683
+"
+        "• Strength: 680 students and 10 dedicated teaching faculty members
+"
+        "• Official Website: https://mptmala.ihrd.ac.in"
+    ),
+    "staff": (
+        "**Principal & Administrative Staff — KKMMPTC Mala**
+
+"
+        "**Principal**
+"
+        "• Smt. Asha R
+"
+        "  Email: ashashivin1@gmail.com | Phone: 94469 58471
+
+"
+        "**Administrative Staff**
+"
+        "• JS. Superintendent: FILLY K J
+"
+        "• Technical Store Keeper: SREELATHA C T
+"
+        "• Data Entry Operators: LIJA A R, NANDHANA MUKUND
+"
+        "• Office Assistant: SRUTHI P S
+"
+        "• Last Grade Servants: Smt. PREETHI M G, SMITHA P S
+"
+        "• P.T. Sweepers: KHAIRUNNISA V K, BINDU A R, MOVISHA A M
+"
+        "• Security Guards: LOHITHAKSHAN C C, ASOKAN T S"
     ),
     "courses": (
-        "KKMMPTC offers 6 regular 3-year (6-semester) AICTE-approved Diploma programs:\n"
-        "1. Diploma in Computer Engineering\n"
-        "2. Diploma in Biomedical Engineering\n"
-        "3. Diploma in Computer Hardware Engineering\n"
-        "4. Diploma in Electronics & Communication Engineering (ECE)\n"
-        "5. Diploma in Electrical & Electronics Engineering (EEE)\n"
-        "6. Diploma in Robotic Process Automation (RPA)"
+        "**3-Year Full-Time Diploma Programmes Offered (SBTE Kerala)**
+"
+        "1. Computer Hardware Engineering
+"
+        "2. Biomedical Engineering
+"
+        "3. Electronics Engineering
+"
+        "4. Computer Engineering
+"
+        "5. Electrical and Electronics Engineering
+"
+        "6. Robotic Process Automation"
     ),
-    "admissions": (
-        "Admissions are conducted centrally by the Directorate of Technical Education (DTE), Kerala "
-        "via polyadmission.org.\n"
-        "• Regular 1st Year: Pass in SSLC / 10th standard.\n"
-        "• Lateral Entry (Direct 2nd Year): Pass in Plus Two (+2) with Mathematics/Physics/Chemistry, ITI, or VHSE."
+    "admission": (
+        "**Admissions & Lateral Entry**
+"
+        "• Regular Diploma (1st Year): Based on SSLC / THSLC marks through the centralized DTE Kerala portal.
+"
+        "• Lateral Entry (Direct 2nd Year): Open to +2 (VHSE / Science) and ITI candidates.
+"
+        "• Online One-Time Registration Portal: https://www.polyadmission.org
+"
+        "• Admission Desk: 0480-2720746 | Mobile: 8547005080 | Email: mptmala@ihrd.ac.in (Mon–Sat, 9 AM – 4 PM)"
     ),
-    "fees": (
-        "Being a Govt. of Kerala IHRD institution, KKMMPTC follows affordable government-regulated diploma fee structures. "
-        "Eligible students can apply for e-Grantz (SC/ST/OEC/OBC), AICTE Pragati (for girls), and Saksham scholarships."
+    "scholarships": (
+        "**Scholarships & Fee Concessions**
+"
+        "• e-Grantz (SC Department)
+"
+        "• e-Grantz for Fisheries
+"
+        "• APJ Abdul Kalam Scholarship
+"
+        "• Snehapoorvam Scholarship
+"
+        "• Merit Scholarship (NSP)
+"
+        "• Vidya Samunnadhi Scholarship
+"
+        "• Yashasvi Scholarship (AICTE)"
     ),
-    "ioc": (
-        "Industry on Campus (IOC) bridges academics and real-world industry by hosting live technical training, "
-        "workshops, and project mentorship directly inside the college campus."
+    "industry": (
+        "**Industry Collaboration & Industry on Campus**
+"
+        "• Lightner Power Control Private Limited
+"
+        "• Pilotsmith (India) Pvt. Ltd
+"
+        "• Dedicated Placement Cell & Industry on Campus initiatives bridging diploma training with real-world engineering."
     ),
-    "placements": (
-        "The Career Guidance & Placement Cell actively coordinates campus recruitment drives, aptitude training, "
-        "and industrial internships with leading core engineering and IT companies."
+    "activities": (
+        "**Campus Clubs, Cells & Student Activities**
+"
+        "• NSS (National Service Scheme) & Bhoomithrasena Club
+"
+        "• Technical Club, IIC (Institution's Innovation Council) & Placement Cell
+"
+        "• Sports and Arts, PTA, College Senate, Academic Council & IQAC
+"
+        "• Student Welfare Cells: Women Grievance Cell, Anti Ragging Cell & Anti-Drug Cell"
     ),
     "facilities": (
-        "Campus facilities include modern Computer, Electronics, Biomedical, and RPA laboratories, "
-        "a central library with digital resources, seminar hall, auditorium, canteen, and campus Wi-Fi."
+        "**Campus Facilities**
+"
+        "• Modern classrooms and department-specific engineering labs
+"
+        "• Extensive central library
+"
+        "• Seminar hall, auditorium, and campus canteen"
     ),
     "contact": (
-        "📍 Address: Kallettumkara P.O., Mala, Thrissur District, Kerala - 680683\n"
-        "📞 Landline: 0480-2720746 | Mobile: 8547005080\n"
-        "📧 Email: mptmala@ihrd.ac.in\n"
-        "🌐 Website: https://mptmala.ihrd.ac.in"
-    )
+        "**Contact & Location — KKMMPTC Mala**
+"
+        "• Address: The Principal, K. Karunakaran Memorial Model Polytechnic College, Kallettumkara P.O., Thrissur District, Kerala – 680 683
+"
+        "• Office Phone: 0480-2720746
+"
+        "• Mobile: 8547005080
+"
+        "• Principal Direct: Smt. Asha R — 94469 58471 | ashashivin1@gmail.com
+"
+        "• Office Email: mptmala@ihrd.ac.in
+"
+        "• Office Hours: Monday – Saturday, 9:00 AM – 4:00 PM
+"
+        "• Website: https://mptmala.ihrd.ac.in"
+    ),
 }
 
 HELP_TEXT = (
@@ -104,6 +189,18 @@ def get_offline_response(message: str) -> str:
 
     if any(w in msg for w in ["facility", "facilities", "lab", "library", "hostel", "wifi"]):
         return COLLEGE_INFO["facilities"]
+
+    if any(w in msg for w in ["principal", "asha", "staff", "superintendent", "office assistant", "store keeper", "clerk", "guard", "sweeper", "filly", "sreelatha", "lija", "nandhana", "sruthi"]):
+        return COLLEGE_INFO["staff"]
+
+    if any(w in msg for w in ["club", "nss", "bhoomithrasena", "cell", "ragging", "grievance", "iqac", "senate", "iic", "sports", "arts", "activities"]):
+        return COLLEGE_INFO["activities"]
+
+    if any(w in msg for w in ["industry", "lightner", "pilotsmith", "placement", "company", "collaboration"]):
+        return COLLEGE_INFO["industry"]
+
+    if any(w in msg for w in ["fee", "scholarship", "egrantz", "e-grantz", "yashasvi", "snehapoorvam", "merit", "kalam"]):
+        return COLLEGE_INFO["scholarships"]
 
     if any(w in msg for w in ["contact", "phone", "email", "address", "location", "where", "reach", "website"]):
         return COLLEGE_INFO["contact"]
