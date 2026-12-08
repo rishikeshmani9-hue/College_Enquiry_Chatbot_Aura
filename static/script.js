@@ -171,3 +171,51 @@ chatForm.addEventListener("submit", (e) => {
     e.preventDefault();
     sendMessage(userInput.value);
 });
+
+
+// Auto-embed interactive Google Maps card when KKMMPTC location is shown
+(function () {
+    const chatBox = document.getElementById("chat-box");
+    if (!chatBox) return;
+
+    const injectMapIfLocation = (node) => {
+        if (!node || node.nodeType !== 1) return;
+        const bubble = node.classList && node.classList.contains("bubble")
+            ? node
+            : node.querySelector && node.querySelector(".bubble");
+        if (!bubble || bubble.dataset.mapInjected) return;
+
+        const text = bubble.innerText || "";
+        if (text.includes("Kallettumkara") && (text.includes("680 683") || text.includes("maps.google.com") || text.includes("0480-2720746"))) {
+            bubble.dataset.mapInjected = "true";
+            const mapCard = document.createElement("div");
+            mapCard.style.cssText = "margin-top:12px;border-radius:12px;overflow:hidden;border:1px solid rgba(255,255,255,0.18);background:#0f172a;";
+            mapCard.innerHTML = `
+                <iframe
+                    title="KKMMPTC Kallettumkara Location"
+                    src="https://maps.google.com/maps?q=KKMMPTC%20Mala%20Kallettumkara%20Thrissur&t=&z=15&ie=UTF8&iwloc=&output=embed"
+                    width="100%"
+                    height="210"
+                    style="border:0;display:block;"
+                    loading="lazy"
+                    referrerpolicy="no-referrer-when-downgrade">
+                </iframe>
+                <a href="https://maps.google.com/?q=KKMMPTC+Mala+Kallettumkara+Thrissur"
+                   target="_blank"
+                   rel="noopener noreferrer"
+                   style="display:block;padding:9px 12px;text-align:center;font-size:13px;font-weight:600;color:#38bdf8;text-decoration:none;background:rgba(15,23,42,0.95);">
+                   📍 Open KKMMPTC Kallettumkara in Google Maps ↗
+                </a>
+            `;
+            bubble.appendChild(mapCard);
+            chatBox.scrollTop = chatBox.scrollHeight;
+        }
+    };
+
+    const observer = new MutationObserver((mutations) => {
+        for (const m of mutations) {
+            m.addedNodes.forEach(injectMapIfLocation);
+        }
+    });
+    observer.observe(chatBox, { childList: true, subtree: true });
+})();

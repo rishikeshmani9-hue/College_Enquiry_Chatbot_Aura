@@ -116,7 +116,8 @@ COLLEGE_INFO = {
         "• Official Email: mptmala.ihrd@gmail.com | Legacy Email: mptmala@ihrd.ac.in\n"
         "• Placement Email: placement.mptmala@ihrd.ac.in\n"
         "• Office Hours: Monday – Saturday, 9:00 AM – 4:00 PM\n"
-        "• Official Website: https://kkmmptc.com"
+        "• Official Website: https://kkmmptc.com\n"
+        "• Google Maps: https://maps.google.com/?q=KKMMPTC+Mala+Kallettumkara"
     ),
 }
 
