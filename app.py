@@ -30,11 +30,18 @@ COLLEGE_INFO = {
         "• Official Website: https://kkmmptc.com | Legacy IHRD Portal: https://mptmala.ihrd.ac.in"
     ),
     "staff": (
-        "**Principal & Administrative Staff — KKMMPTC Kallettumkara**\n\n"
+        "**Principal, Department HODs & Administrative Staff — KKMMPTC Kallettumkara**\n\n"
         "**Principal**\n"
         "• Deepthi S (KKM Model Polytechnic College, Kallettumkara)\n"
         "  Email: mptmala.ihrd@gmail.com | Phone: 0480-2720746\n"
         "• Legacy Portal Principal Record: Smt. Asha R (94469 58471 | ashashivin1@gmail.com)\n\n"
+        "**Heads of Departments (HODs)**\n"
+        "• Bio-Medical Engineering (BM): NISHA P V (bm.mptmala@ihrd.ac.in)\n"
+        "• Computer Science & Technology (CG): RAJI R (cm.mptmala@ihrd.ac.in)\n"
+        "• Computer Engineering (CT): RAJI R (ct.mptmala@ihrd.ac.in)\n"
+        "• Electrical & Electronics Engineering (EEE): Dwitheesh Kumar (eee.mptmala@ihrd.ac.in)\n"
+        "• Electronics Engineering (EL): NISHA P V (el.mptmala@ihrd.ac.in)\n"
+        "• Robotic Process Automation (RPA): ULSAH R (rpa.mptmala@ihrd.ac.in)\n\n"
         "**Administrative Staff**\n"
         "• JS. Superintendent: FILLY K J\n"
         "• Technical Store Keeper: SREELATHA C T\n"
@@ -46,24 +53,79 @@ COLLEGE_INFO = {
     ),
     "courses": (
         "**3-Year Full-Time Diploma Programmes Offered (60 Seats Each)**\n"
-        "1. Bio-Medical Engineering (Code: BM) — Medical electronic equipment, ECG/EEG systems, ICU ventilators\n"
-        "2. Computer Science and Technology (Code: CG) — Programming, software development, databases & networking\n"
-        "3. Computer Engineering (Code: CT) — Web & mobile app development, Python/Java, database administration\n"
-        "4. Electrical & Electronics Engineering (Code: EEE) — Electrical power, machines, solar PV & industrial drives\n"
-        "5. Electronics Engineering (Code: EL) — Analog & digital circuits, ARM/AVR microcontrollers\n"
-        "6. Robotic Process Automation (Code: RPA) — Industrial robotics, PLC, mechatronics, SCADA & UiPath RPA"
+        "1. **Bio-Medical Engineering (BM)** — HOD: NISHA P V | Email: bm.mptmala@ihrd.ac.in\n"
+        "2. **Computer Science and Technology (CG)** — HOD: RAJI R | Email: cm.mptmala@ihrd.ac.in\n"
+        "3. **Computer Engineering (CT)** — HOD: RAJI R | Email: ct.mptmala@ihrd.ac.in\n"
+        "4. **Electrical & Electronics Engineering (EEE)** — HOD: Dwitheesh Kumar | Email: eee.mptmala@ihrd.ac.in\n"
+        "5. **Electronics Engineering (EL)** — HOD: NISHA P V | Email: el.mptmala@ihrd.ac.in\n"
+        "6. **Robotic Process Automation (RPA)** — HOD: ULSAH R | Email: rpa.mptmala@ihrd.ac.in\n\n"
+        "💡 *Ask about any specific branch (e.g., 'Tell me about CT' or 'RPA labs and career paths') for full HOD, lab, and career details!*"
+    ),
+    "dept_bm": (
+        "**Bio-Medical Engineering (Code: BM) — KKMMPTC**\n"
+        "• **HOD:** NISHA P V | **Email:** bm.mptmala@ihrd.ac.in | **Phone:** 0480-2720746\n"
+        "• **Duration & Intake:** 3 Years (6 Semesters), 60 Seats\n"
+        "• **Eligibility:** SSLC / THSLC with Mathematics, Science and English (Lateral entry available)\n"
+        "• **Focus:** Medical electronic equipment, hospital diagnostic devices, ECG/EEG systems, ICU ventilators, dialysis units, medical imaging & clinical safety standards\n"
+        "• **Laboratories (3):** Biomedical Instrumentation Lab, Clinical Equipment Calibration Unit, Medical Signal Processing Lab\n"
+        "• **Career Paths:** Biomedical Service Engineer, Medical Device Testing Specialist, Clinical Application Specialist"
+    ),
+    "dept_cg": (
+        "**Computer Science and Technology (Code: CG) — KKMMPTC**\n"
+        "• **HOD:** RAJI R | **Email:** cm.mptmala@ihrd.ac.in | **Phone:** 0480-2720746\n"
+        "• **Duration & Intake:** 3 Years (6 Semesters), 60 Seats\n"
+        "• **Eligibility:** SSLC / THSLC with Mathematics, Science and English (Lateral entry available)\n"
+        "• **Focus:** Programming, software development, computer systems, databases, networking & web technologies\n"
+        "• **Laboratories (4):** Programming & Software Development Lab, Database Systems Lab, Computer Networking Lab, Web Technologies Lab\n"
+        "• **Career Paths:** Junior Software Developer, Web Application Developer, Database Support Engineer, Network Support Technician"
+    ),
+    "dept_ct": (
+        "**Computer Engineering (Code: CT) — KKMMPTC**\n"
+        "• **HOD:** RAJI R | **Email:** ct.mptmala@ihrd.ac.in | **Phone:** 0480-2720746\n"
+        "• **Duration & Intake:** 3 Years (6 Semesters), 60 Seats\n"
+        "• **Eligibility:** SSLC / THSLC with Mathematics, Science and English (Lateral entry available)\n"
+        "• **Focus:** Computer programming, software development, web & mobile apps, Python/Java, database administration & AI basics\n"
+        "• **Key Laboratories (26 Total):** Engineering Drawing with CAD, Foundational IT Skills, Engineering Workshop Practice, FEEE Lab, Programming in C Lab, DBMS Lab, OOP Lab, Computer Hardware & System Administration Lab, Data Structures Lab, Web Programming Lab, UI/UX Design Lab, Cyber Security Lab, AI & Machine Learning Lab, IoT Lab, plus electives (Mobile App Dev, Network Infrastructure, Digital Marketing, Data Science & Analytics, Virtualization & Cloud Computing, Prompt Engineering & Generative AI, Full Stack Web Dev, Ethical Hacking)\n"
+        "• **Career Paths:** Junior Software Developer, Web Application Developer, QA Software Tester"
+    ),
+    "dept_eee": (
+        "**Electrical & Electronics Engineering (Code: EEE) — KKMMPTC**\n"
+        "• **HOD:** Dwitheesh Kumar (HOD, in charge) | **Email:** eee.mptmala@ihrd.ac.in | **Phone:** 0480-2720746\n"
+        "• **Duration & Intake:** 3 Years (6 Semesters), 60 Seats\n"
+        "• **Eligibility:** SSLC / THSLC with Mathematics, Science and English (Lateral entry available)\n"
+        "• **Focus:** Electrical power, machines, power electronics, solar PV installations & industrial motor drives\n"
+        "• **Laboratories (4):** Electrical Machines Laboratory, Power Electronics & Drives Lab, Electrical Wiring Workshop, Solar Testing Bench\n"
+        "• **Career Paths:** Electrical Supervisor, Power Plant Technical Assistant, Solar System Installer"
+    ),
+    "dept_el": (
+        "**Electronics Engineering (Code: EL) — KKMMPTC**\n"
+        "• **HOD:** NISHA P V | **Email:** el.mptmala@ihrd.ac.in | **Phone:** 0480-2720746\n"
+        "• **Duration & Intake:** 3 Years (6 Semesters), 60 Seats\n"
+        "• **Eligibility:** SSLC / THSLC with Mathematics, Science and English (Lateral entry to S3 for Plus Two Science / VHSE / ITI)\n"
+        "• **Focus:** Analog & digital circuits, microcontrollers (ARM, AVR, 8051), embedded C programming, VLSI design, PCB fabrication & high-frequency communication systems\n"
+        "• **Laboratories (4):** Analog & Digital Circuits Laboratory, Embedded Systems & Microcontroller Lab, Communication Systems & Microwave Engineering Lab, Industrial PCB Design & Hardware Fabrication Unit\n"
+        "• **Career Paths:** Embedded Systems Developer, PCB Design Engineer, Telecom Technical Officer, Automation Technician"
+    ),
+    "dept_rpa": (
+        "**Robotic Process Automation (Code: RPA) — KKMMPTC**\n"
+        "• **HOD:** ULSAH R (HOD, in charge) | **Email:** rpa.mptmala@ihrd.ac.in | **Phone:** 0480-2720746\n"
+        "• **Duration & Intake:** 3 Years (6 Semesters), 60 Seats\n"
+        "• **Eligibility:** SSLC / THSLC with Mathematics, Science and English (Lateral entry available)\n"
+        "• **Focus:** Industrial robotics, sensor integration, PLC, mechatronics, SCADA systems & UiPath RPA workflow creation\n"
+        "• **Laboratories (4):** Industrial Robotics Lab, PLC & SCADA Workstation, Sensor & Pneumatics Lab, UiPath RPA Lab\n"
+        "• **Career Paths:** Robotics Maintenance Technician, PLC Programmer, UiPath RPA Developer"
     ),
     "admission": (
         "**Admissions & Lateral Entry (2026–27)**\n"
-        "• Regular Diploma (1st Year): Based on SSLC / THSLC marks through DTE Kerala centralized admission.\n"
-        "• Lateral Entry (Direct 2nd Year): Open to +2 (VHSE / Science) and ITI candidates.\n"
+        "• Regular Diploma (1st Year): Based on SSLC / THSLC marks (Mathematics, Science & English) through DTE Kerala centralized admission.\n"
+        "• Lateral Entry (Direct 2nd Year / S3): Open to Plus Two Science / VHSE and ITI candidates.\n"
         "• Online Admission Portal: https://www.polyadmission.org\n"
         "• Admission Desk: 0480-2720746 | Mobile: +91 8547005080 | Email: mptmala.ihrd@gmail.com (Mon–Sat, 9 AM – 4 PM)"
     ),
     "admissions": (
         "**Admissions & Lateral Entry (2026–27)**\n"
-        "• Regular Diploma (1st Year): Based on SSLC / THSLC marks through DTE Kerala centralized admission.\n"
-        "• Lateral Entry (Direct 2nd Year): Open to +2 (VHSE / Science) and ITI candidates.\n"
+        "• Regular Diploma (1st Year): Based on SSLC / THSLC marks (Mathematics, Science & English) through DTE Kerala centralized admission.\n"
+        "• Lateral Entry (Direct 2nd Year / S3): Open to Plus Two Science / VHSE and ITI candidates.\n"
         "• Online Admission Portal: https://www.polyadmission.org\n"
         "• Admission Desk: 0480-2720746 | Mobile: +91 8547005080 | Email: mptmala.ihrd@gmail.com (Mon–Sat, 9 AM – 4 PM)"
     ),
@@ -107,7 +169,7 @@ COLLEGE_INFO = {
     ),
     "facilities": (
         "**Campus Facilities**\n"
-        "• Modern classrooms and specialized engineering labs (including IHRD Industry-on-Campus production units)\n"
+        "• Modern classrooms and specialized engineering labs across all 6 departments (including IHRD Industry-on-Campus production units)\n"
         "• Extensive central library, seminar hall, auditorium, and campus canteen"
     ),
     "contact": (
@@ -178,6 +240,19 @@ def get_offline_response(message: str) -> str:
     if any(w in msg for w in ["placement", "ioc", "industry", "keltron", "tcs", "v-guard", "agappe", "nest", "bpl", "recruiter", "stipend"]):
         return COLLEGE_INFO["placements"]
 
+    if any(w in msg for w in ["biomedical", "bio-medical", "bio medical", "bm dept", "bm branch"]) or msg.strip() == "bm":
+        return COLLEGE_INFO["dept_bm"]
+    if any(w in msg for w in ["computer science and technology", "cg dept", "cg branch"]) or msg.strip() == "cg":
+        return COLLEGE_INFO["dept_cg"]
+    if any(w in msg for w in ["computer engineering", "ct dept", "ct branch"]) or msg.strip() == "ct":
+        return COLLEGE_INFO["dept_ct"]
+    if any(w in msg for w in ["electrical", "eee"]) or msg.strip() == "eee":
+        return COLLEGE_INFO["dept_eee"]
+    if any(w in msg for w in ["electronics engineering", "el dept", "el branch"]) or msg.strip() == "el":
+        return COLLEGE_INFO["dept_el"]
+    if any(w in msg for w in ["robotic", "robotics", "rpa", "uipath"]) or msg.strip() == "rpa":
+        return COLLEGE_INFO["dept_rpa"]
+
     if any(w in msg for w in ["principal", "asha", "staff", "superintendent", "office assistant", "store keeper", "clerk", "guard", "sweeper", "filly", "sreelatha", "lija", "nandhana", "sruthi"]):
         return COLLEGE_INFO["staff"]
 
@@ -221,6 +296,12 @@ def ask_gemini_online(user_message: str, history: list) -> str | None:
         f"- Scholarships: {COLLEGE_INFO['scholarships']}\n"
         f"- Clubs & Cells: {COLLEGE_INFO['activities']}\n"
         f"- Latest Notices & Events: {COLLEGE_INFO['notices']}\n"
+        f"- Dept BM: {COLLEGE_INFO['dept_bm']}\n"
+        f"- Dept CG: {COLLEGE_INFO['dept_cg']}\n"
+        f"- Dept CT: {COLLEGE_INFO['dept_ct']}\n"
+        f"- Dept EEE: {COLLEGE_INFO['dept_eee']}\n"
+        f"- Dept EL: {COLLEGE_INFO['dept_el']}\n"
+        f"- Dept RPA: {COLLEGE_INFO['dept_rpa']}\n"
         f"- Principal & Staff: {COLLEGE_INFO['staff']}\n"
         f"- Scholarships: {COLLEGE_INFO['scholarships']}\n"
         f"- Industry Collaboration: {COLLEGE_INFO['industry']}\n"
