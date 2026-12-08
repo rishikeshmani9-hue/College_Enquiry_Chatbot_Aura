@@ -57,6 +57,18 @@ COLLEGE_INFO = {
         "• Online One-Time Registration Portal: https://www.polyadmission.org\n"
         "• Admission Desk: 0480-2720746 | Mobile: 8547005080 | Email: mptmala@ihrd.ac.in (Mon–Sat, 9 AM – 4 PM)"
     ),
+    "admissions": (
+        "**Admissions & Lateral Entry**\n"
+        "• Regular Diploma (1st Year): Based on SSLC / THSLC marks through the centralized DTE Kerala portal.\n"
+        "• Lateral Entry (Direct 2nd Year): Open to +2 (VHSE / Science) and ITI candidates.\n"
+        "• Online One-Time Registration Portal: https://www.polyadmission.org\n"
+        "• Admission Desk: 0480-2720746 | Mobile: 8547005080 | Email: mptmala@ihrd.ac.in (Mon–Sat, 9 AM – 4 PM)"
+    ),
+    "placements": (
+        "**Placement Cell & Industry Collaboration**\n"
+        "• Dedicated Placement Cell & Industry on Campus initiatives bridging diploma training with real-world engineering.\n"
+        "• Industry Partners: Lightner Power Control Private Limited & Pilotsmith (India) Pvt. Ltd."
+    ),
     "scholarships": (
         "**Scholarships & Fee Concessions**\n"
         "• e-Grantz (SC Department)\n"
@@ -177,6 +189,10 @@ def ask_gemini_online(user_message: str, history: list) -> str | None:
         f"- About: {COLLEGE_INFO['about']}\n"
         f"- Courses: {COLLEGE_INFO['courses']}\n"
         f"- Admissions: {COLLEGE_INFO['admissions']}\n"
+        f"- Principal & Staff: {COLLEGE_INFO['staff']}\n"
+        f"- Scholarships: {COLLEGE_INFO['scholarships']}\n"
+        f"- Industry Collaboration: {COLLEGE_INFO['industry']}\n"
+        f"- Clubs & Cells: {COLLEGE_INFO['activities']}\n"
         f"- Fees: {COLLEGE_INFO['fees']}\n"
         f"- IOC: {COLLEGE_INFO['ioc']}\n"
         f"- Placements: {COLLEGE_INFO['placements']}\n"
