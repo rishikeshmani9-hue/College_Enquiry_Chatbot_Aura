@@ -750,3 +750,22 @@ body {
     display: flex;
     justify-content: space-between;
 }
+
+
+/* Smooth piece glide & tactile hover polish */
+.chess-sq:hover {
+    filter: brightness(1.06);
+}
+
+.chess-piece-w, .chess-piece-b {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    will-change: transform;
+    transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    pointer-events: none;
+}
+
+.chess-sq.in-check {
+    background: radial-gradient(circle, rgba(239, 68, 68, 0.85) 0%, rgba(185, 28, 28, 0.65) 75%) !important;
+}

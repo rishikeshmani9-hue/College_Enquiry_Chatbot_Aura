@@ -271,7 +271,7 @@ chatForm.addEventListener("submit", (e) => {
 })();
 
 
-// Competitive Chess Engine with Adjustable Elo (800 - 2400)
+// Competitive Chess Engine with Adjustable Elo (800 - 2400) — Smooth Animated Edition
 (function () {
     const openBtn = document.getElementById("open-chess-btn");
     const closeBtn = document.getElementById("close-chess-btn");
@@ -292,6 +292,8 @@ chatForm.addEventListener("submit", (e) => {
     let flipped = false;
     let lastMove = null;
     let aiThinking = false;
+    let audioCtx = null;
+    const ttCache = new Map();
 
     const UNICODE = {
         wp: "♙", wn: "♘", wb: "♗", wr: "♖", wq: "♕", wk: "♔",
@@ -300,7 +302,14 @@ chatForm.addEventListener("submit", (e) => {
 
     const PIECE_VAL = { p: 100, n: 320, b: 330, r: 500, q: 900, k: 20000 };
 
-    // Piece-square tables (from White's perspective)
+    // Fast opening replies for Black so early turns feel instantaneous
+    const OPENING_BOOK = {
+        "e4": ["e5", "c5", "e6", "c6"],
+        "d4": ["d5", "Nf6", "e6"],
+        "c4": ["e5", "Nf6", "c5"],
+        "Nf3": ["d5", "Nf6", "c5"]
+    };
+
     const PST = {
         p: [
             0,  0,  0,  0,  0,  0,  0,  0,
@@ -364,6 +373,32 @@ chatForm.addEventListener("submit", (e) => {
         ]
     };
 
+    function playTone(type) {
+        try {
+            if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            if (audioCtx.state === "suspended") audioCtx.resume();
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            const now = audioCtx.currentTime;
+            if (type === "capture") {
+                osc.frequency.setValueAtTime(240, now);
+                osc.frequency.exponentialRampToValueAtTime(110, now + 0.08);
+            } else if (type === "check") {
+                osc.frequency.setValueAtTime(520, now);
+                osc.frequency.exponentialRampToValueAtTime(680, now + 0.11);
+            } else {
+                osc.frequency.setValueAtTime(340, now);
+                osc.frequency.exponentialRampToValueAtTime(190, now + 0.055);
+            }
+            gain.gain.setValueAtTime(0.08, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
+            osc.start(now);
+            osc.stop(now + 0.12);
+        } catch (_) {}
+    }
+
     function evaluateBoard(g) {
         const b = g.board();
         let score = 0;
@@ -388,62 +423,73 @@ chatForm.addEventListener("submit", (e) => {
     }
 
     function minimax(g, depth, alpha, beta, maximizing) {
+        const key = g.fen().split(" ").slice(0, 4).join(" ") + "|" + depth;
+        if (ttCache.has(key)) return ttCache.get(key);
+
         if (depth === 0 || g.game_over()) {
-            if (g.in_checkmate()) return maximizing ? -99999 - depth : 99999 + depth;
-            if (g.in_draw() || g.in_stalemate() || g.in_threefold_repetition()) return 0;
-            return evaluateBoard(g);
+            let res;
+            if (g.in_checkmate()) res = maximizing ? -99999 - depth : 99999 + depth;
+            else if (g.in_draw() || g.in_stalemate() || g.in_threefold_repetition()) res = 0;
+            else res = evaluateBoard(g);
+            return res;
         }
 
         const moves = orderMoves(g.moves({ verbose: true }));
+        let best;
         if (maximizing) {
-            let maxEval = -Infinity;
+            best = -Infinity;
             for (const m of moves) {
                 g.move(m);
                 const ev = minimax(g, depth - 1, alpha, beta, false);
                 g.undo();
-                if (ev > maxEval) maxEval = ev;
+                if (ev > best) best = ev;
                 if (ev > alpha) alpha = ev;
                 if (beta <= alpha) break;
             }
-            return maxEval;
         } else {
-            let minEval = Infinity;
+            best = Infinity;
             for (const m of moves) {
                 g.move(m);
                 const ev = minimax(g, depth - 1, alpha, beta, true);
                 g.undo();
-                if (ev < minEval) minEval = ev;
+                if (ev < best) best = ev;
                 if (ev < beta) beta = ev;
                 if (beta <= alpha) break;
             }
-            return minEval;
         }
+        if (ttCache.size > 25000) ttCache.clear();
+        ttCache.set(key, best);
+        return best;
     }
 
     function chooseBestAIMove(g, elo) {
+        const hist = g.history();
+        if (hist.length === 1 && OPENING_BOOK[hist[0]] && elo >= 1200) {
+            const choices = OPENING_BOOK[hist[0]];
+            const san = choices[Math.floor(Math.random() * choices.length)];
+            const legal = g.moves({ verbose: true }).find(m => m.san === san);
+            if (legal) return legal;
+        }
+
         const moves = orderMoves(g.moves({ verbose: true }));
         if (!moves.length) return null;
 
-        // Elo-calibrated depth & blunder/noise margin
         const config = {
             800:  { depth: 1, noise: 260 },
-            1200: { depth: 2, noise: 110 },
-            1600: { depth: 2, noise: 35 },
-            2000: { depth: 3, noise: 10 },
+            1200: { depth: 2, noise: 105 },
+            1600: { depth: 2, noise: 30 },
+            2000: { depth: 3, noise: 8 },
             2400: { depth: 3, noise: 0 }
-        }[elo] || { depth: 2, noise: 60 };
+        }[elo] || { depth: 2, noise: 50 };
 
         let bestMove = moves[0];
-        let bestScore = Infinity; // AI plays Black (minimizing)
+        let bestScore = Infinity;
 
         for (const m of moves) {
             g.move(m);
             let score = minimax(g, config.depth - 1, -Infinity, Infinity, true);
             g.undo();
-
-            if (config.noise > 0) {
-                score += (Math.random() - 0.5) * config.noise;
-            }
+            if (config.noise > 0) score += (Math.random() - 0.5) * config.noise;
             if (score < bestScore) {
                 bestScore = score;
                 bestMove = m;
@@ -471,11 +517,21 @@ chatForm.addEventListener("submit", (e) => {
         infoEl.textContent = hist.length ? `Last moves: ${hist.slice(-6).join(" ")}` : "Tap a White piece to move";
     }
 
-    function renderBoard() {
+    function renderBoard(animateMove) {
         if (!game) return;
+
+        // Capture old square screen coordinates before re-rendering for smooth FLIP glide
+        let fromRect = null;
+        if (animateMove && animateMove.from) {
+            const oldSq = boardEl.querySelector(`[data-sq="${animateMove.from}"]`);
+            if (oldSq) fromRect = oldSq.getBoundingClientRect();
+        }
+
         boardEl.innerHTML = "";
         const board = game.board();
         const files = ["a", "b", "c", "d", "e", "f", "g", "h"];
+        const inCheck = game.in_check();
+        const turnColor = game.turn();
 
         for (let rIdx = 0; rIdx < 8; rIdx++) {
             for (let cIdx = 0; cIdx < 8; cIdx++) {
@@ -485,9 +541,11 @@ chatForm.addEventListener("submit", (e) => {
                 const piece = board[r][c];
 
                 const sqEl = document.createElement("div");
+                sqEl.dataset.sq = sqName;
                 sqEl.className = "chess-sq " + ((r + c) % 2 === 0 ? "light" : "dark");
                 if (selectedSq === sqName) sqEl.classList.add("selected");
                 if (lastMove && (lastMove.from === sqName || lastMove.to === sqName)) sqEl.classList.add("last-move");
+                if (inCheck && piece && piece.type === "k" && piece.color === turnColor) sqEl.classList.add("in-check");
                 if (legalTargets.includes(sqName)) {
                     sqEl.classList.add("legal");
                     if (piece) sqEl.classList.add("has-piece");
@@ -498,6 +556,20 @@ chatForm.addEventListener("submit", (e) => {
                     span.className = piece.color === "w" ? "chess-piece-w" : "chess-piece-b";
                     span.textContent = UNICODE[piece.color + piece.type];
                     sqEl.appendChild(span);
+
+                    if (animateMove && animateMove.to === sqName && fromRect) {
+                        requestAnimationFrame(() => {
+                            const toRect = sqEl.getBoundingClientRect();
+                            const dx = fromRect.left - toRect.left;
+                            const dy = fromRect.top - toRect.top;
+                            span.style.transition = "none";
+                            span.style.transform = `translate(${dx}px, ${dy}px)`;
+                            requestAnimationFrame(() => {
+                                span.style.transition = "transform 0.24s cubic-bezier(0.22, 1, 0.36, 1)";
+                                span.style.transform = "translate(0, 0)";
+                            });
+                        });
+                    }
                 }
 
                 sqEl.addEventListener("click", () => onSquareClick(sqName));
@@ -505,6 +577,12 @@ chatForm.addEventListener("submit", (e) => {
             }
         }
         updateStatus();
+    }
+
+    function triggerAudio(moveObj) {
+        if (game.in_check() || game.in_checkmate()) playTone("check");
+        else if (moveObj && moveObj.captured) playTone("capture");
+        else playTone("move");
     }
 
     function onSquareClick(sqName) {
@@ -516,20 +594,25 @@ chatForm.addEventListener("submit", (e) => {
                 lastMove = { from: move.from, to: move.to };
                 selectedSq = null;
                 legalTargets = [];
-                renderBoard();
+                triggerAudio(move);
+                renderBoard(lastMove);
 
                 if (!game.game_over()) {
                     aiThinking = true;
                     updateStatus();
+                    // Wait for player's slide animation to finish before AI slides back
                     setTimeout(() => {
-                        const aiMove = chooseBestAIMove(game, parseInt(eloSelect.value, 10));
-                        if (aiMove) {
-                            game.move(aiMove);
-                            lastMove = { from: aiMove.from, to: aiMove.to };
-                        }
-                        aiThinking = false;
-                        renderBoard();
-                    }, 120);
+                        requestAnimationFrame(() => {
+                            const aiMove = chooseBestAIMove(game, parseInt(eloSelect.value, 10));
+                            if (aiMove) {
+                                const played = game.move(aiMove);
+                                lastMove = { from: aiMove.from, to: aiMove.to };
+                                triggerAudio(played);
+                            }
+                            aiThinking = false;
+                            renderBoard(lastMove);
+                        });
+                    }, 270);
                 }
                 return;
             }
@@ -543,7 +626,7 @@ chatForm.addEventListener("submit", (e) => {
             selectedSq = null;
             legalTargets = [];
         }
-        renderBoard();
+        renderBoard(null);
     }
 
     function initGame() {
@@ -552,11 +635,12 @@ chatForm.addEventListener("submit", (e) => {
             return;
         }
         game = new Chess();
+        ttCache.clear();
         selectedSq = null;
         legalTargets = [];
         lastMove = null;
         aiThinking = false;
-        renderBoard();
+        renderBoard(null);
     }
 
     openBtn.addEventListener("click", () => {
@@ -564,7 +648,7 @@ chatForm.addEventListener("submit", (e) => {
         if (drawer) drawer.classList.add("hidden");
         modal.classList.remove("hidden");
         if (!game) initGame();
-        else renderBoard();
+        else renderBoard(null);
     });
 
     closeBtn.addEventListener("click", () => modal.classList.add("hidden"));
@@ -580,11 +664,11 @@ chatForm.addEventListener("submit", (e) => {
         selectedSq = null;
         legalTargets = [];
         lastMove = null;
-        renderBoard();
+        renderBoard(null);
     });
     flipBtn.addEventListener("click", () => {
         flipped = !flipped;
-        renderBoard();
+        renderBoard(null);
     });
     eloSelect.addEventListener("change", updateStatus);
 })();
