@@ -119,15 +119,23 @@
                     </select>
                 </label>
                 <div class="ludo-actions">
-                    <div id="ludo-dice-box" class="ludo-dice-box" title="Click to Roll Dice">
-                        <span id="ludo-dice-face" class="ludo-dice-face">⚀</span>
+                    <div id="ludo-dice-scene" class="ludo-dice-scene" title="Click to Roll 3D Dice">
+                        <div id="ludo-dice-cube" class="ludo-dice-cube show-1">
+                            <div class="cube-face f1"><span class="pip"></span></div>
+                            <div class="cube-face f2"><span class="pip"></span><span class="pip"></span></div>
+                            <div class="cube-face f3"><span class="pip"></span><span class="pip"></span><span class="pip"></span></div>
+                            <div class="cube-face f4"><span class="pip"></span><span class="pip"></span><span class="pip"></span><span class="pip"></span></div>
+                            <div class="cube-face f5"><span class="pip"></span><span class="pip"></span><span class="pip"></span><span class="pip"></span><span class="pip"></span></div>
+                            <div class="cube-face f6"><span class="pip"></span><span class="pip"></span><span class="pip"></span><span class="pip"></span><span class="pip"></span><span class="pip"></span></div>
+                        </div>
                     </div>
-                    <button id="ludo-dice-btn" class="ludo-dice-btn" type="button">Roll Dice</button>
+                    <button id="ludo-dice-btn" class="ludo-dice-btn" type="button">Roll</button>
+                    <button id="ludo-cam-btn" class="ludo-new-btn" type="button" title="Toggle 3D Tilt / Top View">3D Tilt</button>
                     <button id="ludo-new-btn" class="ludo-new-btn" type="button">New</button>
                 </div>
             </div>
 
-            <div id="ludo-board" class="ludo-board"></div>
+            <div class="ludo-stage"><div id="ludo-board" class="ludo-board is-3d"></div></div>
 
             <div class="ludo-footer">
                 <span id="ludo-score">Red: 0/4 • Yellow: 0/4</span>

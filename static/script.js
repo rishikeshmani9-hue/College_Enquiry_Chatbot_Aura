@@ -699,8 +699,9 @@ chatForm.addEventListener("submit", (e) => {
     const statusEl = document.getElementById("ludo-status");
     const modeSelect = document.getElementById("ludo-mode");
     const diceBtn = document.getElementById("ludo-dice-btn");
-    const diceBox = document.getElementById("ludo-dice-box");
-    const diceFaceEl = document.getElementById("ludo-dice-face");
+    const diceScene = document.getElementById("ludo-dice-scene");
+    const diceCube = document.getElementById("ludo-dice-cube");
+    const camBtn = document.getElementById("ludo-cam-btn");
     const newBtn = document.getElementById("ludo-new-btn");
     const scoreEl = document.getElementById("ludo-score");
 
@@ -826,9 +827,8 @@ chatForm.addEventListener("submit", (e) => {
         hoppingToken = null;
         blastCoord = null;
         gameOver = false;
-        if (diceFaceEl) diceFaceEl.textContent = "⚀";
-        if (diceBox) diceBox.classList.remove("tumbling", "rolled-six");
-        diceBtn.textContent = "Roll Dice";
+        if (diceCube) diceCube.className = "ludo-dice-cube show-1";
+        diceBtn.textContent = "Roll";
         diceBtn.disabled = false;
         renderLudo();
         updateHeader();
@@ -998,31 +998,18 @@ chatForm.addEventListener("submit", (e) => {
         rolling = true;
         diceBtn.disabled = true;
 
-        if (diceBox) {
-            diceBox.classList.remove("rolled-six");
-            diceBox.classList.add("tumbling");
+        if (diceCube) {
+            diceCube.className = "ludo-dice-cube spinning";
         }
         playLudoSFX("dice_rattle");
 
-        // Scramble dice faces during tumble animation
-        let ticks = 0;
-        const scramble = setInterval(() => {
-            if (diceFaceEl) diceFaceEl.textContent = DICE_FACES[Math.floor(Math.random() * 6)];
-            ticks++;
-            if (ticks >= 8) clearInterval(scramble);
-        }, 60);
-
         setTimeout(() => {
-            clearInterval(scramble);
             rolling = false;
             diceVal = Math.floor(Math.random() * 6) + 1;
-            if (diceFaceEl) diceFaceEl.textContent = DICE_FACES[diceVal - 1];
-            diceBtn.textContent = `Rolled ${diceVal}`;
-
-            if (diceBox) {
-                diceBox.classList.remove("tumbling");
-                if (diceVal === 6) diceBox.classList.add("rolled-six");
+            if (diceCube) {
+                diceCube.className = `ludo-dice-cube show-${diceVal}`;
             }
+            diceBtn.textContent = `Rolled ${diceVal}`;
             playLudoSFX(diceVal === 6 ? "roll_six" : "dice_land");
 
             const valid = getValidMoves(pid, diceVal);
@@ -1149,7 +1136,13 @@ chatForm.addEventListener("submit", (e) => {
     });
 
     diceBtn.addEventListener("click", rollDice);
-    if (diceBox) diceBox.addEventListener("click", rollDice);
+    if (diceScene) diceScene.addEventListener("click", rollDice);
+    if (camBtn) {
+        camBtn.addEventListener("click", () => {
+            const is3d = boardEl.classList.toggle("is-3d");
+            camBtn.textContent = is3d ? "3D Tilt" : "2D Top";
+        });
+    }
     newBtn.addEventListener("click", initLudo);
     modeSelect.addEventListener("change", initLudo);
 })();
