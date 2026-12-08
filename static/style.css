@@ -1343,3 +1343,35 @@ body {
     color: #ef4444 !important;
     box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.35);
 }
+
+
+/* Responsive 3-column grid for .menu-actions so all 6 buttons fit cleanly without horizontal clipping */
+#menu-drawer {
+    max-height: 760px !important;
+}
+
+.menu-actions {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.menu-actions .menu-action-btn {
+    width: 100%;
+    min-width: 0;
+    padding: 10px 6px;
+    font-size: 12px;
+    line-height: 1.25;
+    text-align: center;
+    white-space: normal;
+    word-break: break-word;
+    box-sizing: border-box;
+}
+
+@media (max-width: 420px) {
+    .menu-actions {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
