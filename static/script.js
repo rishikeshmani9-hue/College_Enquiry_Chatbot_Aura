@@ -2833,7 +2833,7 @@ chatForm.addEventListener("submit", (e) => {
         } else if (!isHuman && (p.state === "idle" || p.state === "walk")) {
             const dist = Math.abs(opp.x - p.x);
             p.crouching = false;
-            if (p.superMeter >= 100 && dist < 150 && Math.random() < 0.08) {
+            if (p.superMeter >= 100 && dist < 150 && Math.random() < 0.025) {
                 triggerMove(p, "super");
             } else if (!p.standOn && p.standGauge > 60 && Math.random() < 0.03) {
                 triggerMove(p, "stand");
