@@ -1789,6 +1789,22 @@ chatForm.addEventListener("submit", (e) => {
     if (!openBtn || !modal || !canvas) return;
     const ctx = canvas.getContext("2d");
 
+    // Preload Extracted CPS-3 Sprite Sheets (Portraits & Hit Sparks)
+    const KK_SPRITES = {};
+    ["kao_00", "kao_01", "kao_02", "kao_03", "kao_0a", "kao_10", "hitmark_0", "cyui"].forEach((key) => {
+        const im = new Image();
+        im.src = `/static/kk_assets/${key}.png`;
+        im.onload = () => { KK_SPRITES[key] = im; };
+    });
+    const FIGHTER_KAO_MAP = {
+        CYBER: "kao_00",
+        VOLT: "kao_0a",
+        ROBO: "kao_03",
+        WAVE: "kao_01",
+        BIO: "kao_02",
+        AURA: "kao_10"
+    };
+
     const FIGHTERS = {
         CYBER: {
             id: "CYBER", name: "CYBER-BYTE", dept: "CT", stand: "BINARY STAR",
@@ -2377,6 +2393,21 @@ chatForm.addEventListener("submit", (e) => {
         ctx.strokeRect(x, y, 42, 42);
         ctx.strokeStyle = "#7e22ce";
         ctx.strokeRect(x - 2, y - 2, 46, 46);
+
+        const kaoKey = FIGHTER_KAO_MAP[f.id];
+        const kaoImg = kaoKey && KK_SPRITES[kaoKey];
+        if (kaoImg && kaoImg.complete && kaoImg.naturalWidth > 0) {
+            ctx.save();
+            if (facing === -1) {
+                ctx.translate(x + 41, y + 1);
+                ctx.scale(-1, 1);
+                ctx.drawImage(kaoImg, 0, 0, Math.min(96, kaoImg.naturalWidth), Math.min(96, kaoImg.naturalHeight), 0, 0, 40, 40);
+            } else {
+                ctx.drawImage(kaoImg, 0, 0, Math.min(96, kaoImg.naturalWidth), Math.min(96, kaoImg.naturalHeight), x + 1, y + 1, 40, 40);
+            }
+            ctx.restore();
+            return;
+        }
 
         drawMatrix(PORTRAIT_MATRIX, x + 21, y + 40, facing, {
             O: "#090d16",
