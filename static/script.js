@@ -1274,6 +1274,20 @@ chatForm.addEventListener("submit", (e) => {
     }
 
     // Speak new bot responses aloud in Baymax's calm companion voice
+    // Auto-activate Baymax Voice if user greets AURA with "hello" / "hi"
+    if (formEl && inputEl) {
+        formEl.addEventListener("submit", () => {
+            const val = (inputEl.value || "").replace(/[^a-zA-Z\s]/g, "").trim().toLowerCase();
+            if (["hi", "hello", "hey", "hello aura", "hi aura", "hey aura"].includes(val) && !ttsEnabled) {
+                ttsEnabled = true;
+                if (ttsBtn) {
+                    ttsBtn.textContent = "🔊 Baymax On";
+                    ttsBtn.classList.add("active");
+                }
+            }
+        }, true);
+    }
+
     if (chatBox && "speechSynthesis" in window) {
         const speakObserver = new MutationObserver((mutations) => {
             if (!ttsEnabled) return;

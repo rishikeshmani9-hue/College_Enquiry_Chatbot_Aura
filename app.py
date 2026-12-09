@@ -417,6 +417,13 @@ def index():
 def chat():
     data = request.get_json(silent=True) or {}
     user_message = data.get("message", "").strip()
+    clean_hi = re.sub(r"[^a-zA-Z\s]", "", user_message.lower()).strip()
+    if clean_hi in {"hi", "hello", "hey", "hello aura", "hi aura", "hey aura", "namaskaram"}:
+        return jsonify({
+            "reply": "Hello. I am AURA, your personal K. Karunakaran Memorial Model Polytechnic College campus companion. I am fully operational and ready to assist you with courses, admissions, staff, live notices, or student tools. How may I help you today?",
+            "source": "Baymax Companion Mode"
+        })
+
 
     if not user_message:
         return jsonify({"reply": "Please type a question!", "mode": "offline"})
