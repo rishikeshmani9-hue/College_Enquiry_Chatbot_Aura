@@ -2415,7 +2415,7 @@ chatForm.addEventListener("submit", (e) => {
 
 
 // ============================================================================
-// JOJO STAND KOMBAT (CAPCOM CPS-3 HERITAGE FOR THE FUTURE STYLE)
+// KK SHOWDOWN (CAPCOM CPS-3 ARCADE STAND FIGHTER)
 // ============================================================================
 (function () {
     const openBtn = document.getElementById("open-jojo-btn");
