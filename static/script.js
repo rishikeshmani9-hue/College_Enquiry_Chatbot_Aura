@@ -2080,345 +2080,446 @@ chatForm.addEventListener("submit", (e) => {
     }
 
     // ========================================================================
-    // TRUE 16-BIT / CPS-3 PIXEL MATRIX SPRITE RENDERER & CRT SCANLINES
+    // AUTHENTIC CAPCOM CPS-3 ARCADE RENDERER (GOLDEN WINGED HUD + INKED SPRITES)
     // ========================================================================
-    const PIXEL_SCALE = 3; // Each sprite pixel renders as a crisp 3x3 arcade block
 
-    // 16x24 Pixel Matrix for Fighter (H=Hair, S=Skin, V=Visor, C=Coat, T=Trim, P=Pants, B=Boots, F=Fist)
-    const FIGHTER_SPRITE_IDLE = [
-        "....HHHHHH......",
-        "...HHHHHHHH.....",
-        "..HHHHHHHHHH....",
-        "..HHSSSSSSHH....",
-        "..HSSVVVVSSH....",
-        "..HSSSSSSSS.....",
-        "...SSSSSSS......",
-        "....CCCCC.......",
-        "..CCCCCTCCCC....",
-        ".CCCCCCTCCCCC...",
-        ".CC.CCCTCC.CC...",
-        ".FF.CCCTCC.FF...",
-        "....CCCTCC......",
-        "....CCCTCC......",
-        "....TTTTTT......",
-        "....PPPPPP......",
-        "...PPPP.PPPP....",
-        "...PPP...PPP....",
-        "...PPP...PPP....",
-        "...PPP...PPP....",
-        "..BBBB...BBBB...",
-        "..BBBB...BBBB...",
-        "................",
-        "................"
+    // 14x14 Pixel-Art Corner Portrait Matrix (O=Outline, H=Hair, S=Skin, D=Shadow, V=Visor, C=Collar)
+    const PORTRAIT_MATRIX = [
+        "..OOOOOOOOOO..",
+        ".OHHHHHHHHHHO.",
+        "OHHHHHHHHHHHHO",
+        "OHHSSSSSSSSSHO",
+        "OHSVVVVVVVVVSO",
+        "OHSVVVVVVVVVSO",
+        "OHSDSSSSSSDSHO",
+        ".OSSSSSSSSSSO.",
+        ".OSSDSSSSSSOO.",
+        "..OSSSSSSSO...",
+        "..OOSSSSSOO...",
+        ".OCCOOOOOCCO..",
+        "OCCCCCOCCCCCO.",
+        "OCCCCCCCCCCCO."
     ];
 
-    const FIGHTER_SPRITE_PUNCH = [
-        "....HHHHHH......",
-        "...HHHHHHHH.....",
-        "..HHHHHHHHHH....",
-        "..HHSSSSSSHH....",
-        "..HSSVVVVSSH....",
-        "..HSSSSSSSS.....",
-        "...SSSSSSS......",
-        "....CCCCC.......",
-        "..CCCCCTCCCCCCCC",
-        ".CCCCCCTCCCCFFFF",
-        ".CC.CCCTCCCCCCCC",
-        ".FF.CCCTCC......",
-        "....CCCTCC......",
-        "....CCCTCC......",
-        "....TTTTTT......",
-        "....PPPPPP......",
-        "...PPPP.PPPP....",
-        "..PPP.....PPP...",
-        "..PPP.....PPP...",
-        "..PPP.....PPP...",
-        ".BBBB.....BBBB..",
-        ".BBBB.....BBBB..",
-        "................",
-        "................"
+    // High-Detail 24x36 Inked CPS-3 Fighter Matrices (O=1px Dark Ink Outline, H=Hair, S=Skin, D=Shade, V=Visor, C=Coat, L=CoatLight, T=Trim, P=Pants, R=PantsShade, B=Boots, F=Fist)
+    const CPS3_FIGHTER_IDLE = [
+        ".......OOOOOOOO.........",
+        "......OHHHHHHHHO........",
+        ".....OHHHHHHHHHHO.......",
+        ".....OHSSSSSSSSHO.......",
+        ".....OHSVVVVVVVSO.......",
+        ".....OHSDSSSSSSHO.......",
+        "......OSSSSSSSO.........",
+        ".......OOOOOOO..........",
+        ".....OOCCCCCCCOO........",
+        "....OCLCCCCCCCLCO.......",
+        "...OOCLCTTTTTCLCOO......",
+        "..OOC.CCTTTTTCC.COO.....",
+        "..OSC.CCTTTTTCC.CSO.....",
+        "..OFF.CCTTTTTCC.FFO.....",
+        "...OO.CCTTTTTCC.OO......",
+        "......CCTTTTTCC.........",
+        "......OOTTTTTTO.........",
+        "......OPPPPPPPO.........",
+        ".....OPPRPPPPRPO........",
+        ".....OPPPO.OPPPO........",
+        "....OPPRO...OPPRO.......",
+        "....OPPPO...OPPPO.......",
+        "....OPPPO...OPPPO.......",
+        "...OBBBBO...OBBBBO......",
+        "..OBBBBBO...OBBBBBO.....",
+        "..OOOOOOO...OOOOOOO....."
     ];
 
-    const FIGHTER_SPRITE_CROUCH = [
-        "................",
-        "................",
-        "................",
-        "................",
-        "....HHHHHH......",
-        "...HHHHHHHH.....",
-        "..HHHHHHHHHH....",
-        "..HHSSSSSSHH....",
-        "..HSSVVVVSSH....",
-        "..HSSSSSSSS.....",
-        "...CCCCCCC......",
-        "..CCCCCTCCCC....",
-        ".CCCCCCTCCCCC...",
-        ".FF.CCCTCC.FF...",
-        "....TTTTTT......",
-        "...PPPPPPPP.....",
-        "..PPPP..PPPP....",
-        "..PPPP..PPPP....",
-        ".BBBB....BBBB...",
-        ".BBBB....BBBB...",
-        "................",
-        "................",
-        "................",
-        "................"
+    const CPS3_FIGHTER_PUNCH = [
+        ".......OOOOOOOO.........",
+        "......OHHHHHHHHO........",
+        ".....OHHHHHHHHHHO.......",
+        ".....OHSSSSSSSSHO.......",
+        ".....OHSVVVVVVVSO.......",
+        ".....OHSDSSSSSSHO.......",
+        "......OSSSSSSSO.........",
+        ".......OOOOOOO..........",
+        ".....OOCCCCCCCCOOOOOOO..",
+        "....OCLCCCCCCCCLLLLFFFO.",
+        "...OOCLCTTTTTCCCCCCCCOO.",
+        "..OOC.CCTTTTTCC.OOOOOO..",
+        "..OFF.CCTTTTTCC.........",
+        "...OO.CCTTTTTCC.........",
+        "......OOTTTTTTO.........",
+        "......OPPPPPPPO.........",
+        ".....OPPRPPPPRPO........",
+        "....OPPPO...OPPPO.......",
+        "...OPPRO.....OPPRO......",
+        "...OPPPO.....OPPPO......",
+        "..OBBBBO.....OBBBBO.....",
+        ".OBBBBBO.....OBBBBBO....",
+        ".OOOOOOO.....OOOOOOO...."
     ];
 
-    // 18x26 Pixel Matrix for Guardian Stand (A=Aura/Armor, E=Eyes, G=Glow Core, W=Fist)
-    const STAND_SPRITE_IDLE = [
-        ".....AAAAAAAA.....",
-        "....AAAAAAAAAA....",
-        "...AAAAEEEEAAAA...",
-        "...AAAAEEEEAAAA...",
-        "....AAAAAAAAAA....",
-        ".....AAAAAAAA.....",
-        "..AAAAAAAAAAAAAA..",
-        ".AAAAAAAAAAAAAAAA.",
-        "AAA.AAAAGGGAAAA.AA",
-        "AAA.AAAAGGGAAAA.AA",
-        "WWW.AAAAAAAAAA..WW",
-        "....AAAAAAAAAA....",
-        ".....AAAAAAAA.....",
-        ".....AAAAAAAA.....",
-        "......AAAAAA......",
-        ".....AAAAAAAA.....",
-        "....AAAA..AAAA....",
-        "....AAA....AAA....",
-        "....AAA....AAA....",
-        ".....AA....AA.....",
-        ".................. ",
-        "..................",
-        "..................",
-        ".................."
+    const CPS3_FIGHTER_CROUCH = [
+        "........................",
+        "........................",
+        "........................",
+        ".......OOOOOOOO.........",
+        "......OHHHHHHHHO........",
+        ".....OHHHHHHHHHHO.......",
+        ".....OHSSSSSSSSHO.......",
+        ".....OHSVVVVVVVSO.......",
+        ".....OHSDSSSSSSHO.......",
+        "......OSSSSSSSO.........",
+        "....OOCCCCCCCCCOO.......",
+        "...OOCLCTTTTTCLCOO......",
+        "..OFF.CCTTTTTCC.FFO.....",
+        "......OOTTTTTTO.........",
+        "....OOPPPPPPPPPOO.......",
+        "...OPPRPO...OPPRPO......",
+        "..OBBBBO.....OBBBBO.....",
+        ".OBBBBBO.....OBBBBBO....",
+        ".OOOOOOO.....OOOOOOO...."
     ];
 
-    const STAND_SPRITE_ORA = [
-        ".....AAAAAAAA.....",
-        "....AAAAAAAAAA....",
-        "...AAAAEEEEAAAA...",
-        "...AAAAEEEEAAAA...",
-        "....AAAAAAAAAA....",
-        ".....AAAAAAAA.....",
-        "..AAAAAAAAAAAAAAAA",
-        ".AAAAAAAAAAAAAWWWW",
-        "AAA.AAAAGGGAAAAAAA",
-        "AAA.AAAAGGGAAAWWWW",
-        "WWW.AAAAAAAAAAAAAA",
-        "....AAAAAAAA..WWWW",
-        ".....AAAAAAAA.....",
-        ".....AAAAAAAA.....",
-        "......AAAAAA......",
-        ".....AAAAAAAA.....",
-        "....AAAA..AAAA....",
-        "...AAA......AAA...",
-        "...AAA......AAA...",
-        "....AA......AA....",
-        "..................",
-        "..................",
-        "..................",
-        ".................."
+    // 26x28 Shaded Guardian Stand Matrix (O=GlowOutline, A=Armor, L=Highlight, E=Eyes, G=Core, W=Fist)
+    const CPS3_STAND_IDLE = [
+        "........OOOOOOOO..........",
+        ".......OAAAAAAAOO.........",
+        "......OALAAAAAAALO........",
+        "......OAEEAAAAEEAO........",
+        "......OAAAAAAAAAAO........",
+        ".......OAAAAAAAAO.........",
+        "....OOOOAAAAAAAAOOOO......",
+        "...OALAAAAAAAAAAAAALO.....",
+        "..OAL.AAAAAGGGAAAAA.LO....",
+        "..OAL.AAAAAGGGAAAAA.LO....",
+        ".OWWO.AAAAAAAAAAAAA.OWWO..",
+        ".OWWO..OAAAAAAAAAO..OWWO..",
+        "..OO....OAAAAAAAO....OO...",
+        "........OAAAAAAAO.........",
+        ".........OAAAAAO..........",
+        "........OAAAAAAAO.........",
+        ".......OAAAO.OAAAO........",
+        "......OAAAO...OAAAO.......",
+        "......OAAO.....OAAO.......",
+        ".......OO.......OO........"
     ];
 
-    function renderPixelMatrix(matrix, centerX, bottomY, facing, palette, scale = PIXEL_SCALE) {
+    const CPS3_STAND_RUSH = [
+        "........OOOOOOOO..........",
+        ".......OAAAAAAAOO.........",
+        "......OALAAAAAAALO........",
+        "......OAEEAAAAEEAO........",
+        "......OAAAAAAAAAAO........",
+        ".......OAAAAAAAAO.........",
+        "....OOOOAAAAAAAAOOOOOOO...",
+        "...OALAAAAAAAAAAAAAWWWWO..",
+        "..OAL.AAAAAGGGAAAAAAAAOO..",
+        "..OAL.AAAAAGGGAAAAAWWWWO..",
+        ".OWWO.AAAAAAAAAAAAAAAAOO..",
+        "..OO...OAAAAAAAAAAAWWWWO..",
+        "........OAAAAAAAO..OOOO...",
+        ".........OAAAAAO..........",
+        "........OAAAAAAAO.........",
+        ".......OAAAO.OAAAO........",
+        "......OAAAO...OAAAO.......",
+        "......OAAO.....OAAO.......",
+        ".......OO.......OO........"
+    ];
+
+    function drawMatrix(matrix, cx, bottomY, facing, palette, scale) {
         const h = matrix.length;
         const w = matrix[0].length;
-        const startX = Math.round(centerX - (w * scale) / 2);
-        const startY = Math.round(bottomY - h * scale);
-
+        const sx = Math.round(cx - (w * scale) / 2);
+        const sy = Math.round(bottomY - h * scale);
         for (let r = 0; r < h; r++) {
             const row = matrix[r];
             for (let c = 0; c < w; c++) {
                 const ch = row[c];
-                if (!ch || ch === "." || ch === " ") continue;
-                const color = palette[ch];
-                if (!color) continue;
-                const drawCol = facing === 1 ? c : (w - 1 - c);
-                ctx.fillStyle = color;
-                ctx.fillRect(startX + drawCol * scale, startY + r * scale, scale, scale);
+                if (!ch || ch === ".") continue;
+                const col = palette[ch];
+                if (!col) continue;
+                const dc = facing === 1 ? c : (w - 1 - c);
+                ctx.fillStyle = col;
+                ctx.fillRect(sx + dc * scale, sy + r * scale, scale, scale);
             }
         }
     }
 
+    function drawCornerPortrait(x, y, facing, f) {
+        // Ornate Gold Filigree Portrait Frame (CPS-3 style)
+        ctx.fillStyle = "#090d16";
+        ctx.fillRect(x, y, 42, 42);
+        ctx.strokeStyle = "#facc15";
+        ctx.lineWidth = 2;
+        ctx.strokeRect(x, y, 42, 42);
+        ctx.strokeStyle = "#7e22ce";
+        ctx.strokeRect(x - 2, y - 2, 46, 46);
+
+        drawMatrix(PORTRAIT_MATRIX, x + 21, y + 40, facing, {
+            O: "#090d16",
+            H: "#0f172a",
+            S: "#fed7aa",
+            D: "#d97706",
+            V: f.standColor,
+            C: f.userColor
+        }, 2.6);
+    }
+
     function drawPixelFighter(p) {
         const f = p.f;
-        const bob = p.state === "idle" ? Math.round(Math.sin(game.tick * 0.14)) * 3 : 0;
+        const bob = p.state === "idle" ? Math.round(Math.sin(game.tick * 0.14)) * 2 : 0;
 
-        // 1. Render Pixel-Matrix Stand Behind/Attacking Beside User
+        // 1. Translucent Multi-Arm CPS-3 Stand Projection
         if (p.standOn) {
             const attacking = (p.state === "light" || p.state === "heavy" || p.state === "super");
-            const attackExtend = attacking ? p.facing * 48 : -p.facing * 28;
-            const sx = p.x + attackExtend;
-            const sy = p.y - 12 + Math.round(Math.cos(game.tick * 0.16)) * 3;
-            const standMatrix = attacking ? STAND_SPRITE_ORA : STAND_SPRITE_IDLE;
+            const extend = attacking ? p.facing * 52 : -p.facing * 32;
+            const sx = p.x + extend;
+            const sy = p.y - 16 + Math.round(Math.cos(game.tick * 0.16)) * 3;
+            const sMatrix = attacking ? CPS3_STAND_RUSH : CPS3_STAND_IDLE;
 
             ctx.save();
-            ctx.globalAlpha = 0.88;
+            ctx.globalAlpha = 0.85;
             ctx.shadowColor = f.standColor;
-            ctx.shadowBlur = 12;
-            renderPixelMatrix(standMatrix, sx, sy, p.facing, {
+            ctx.shadowBlur = 14;
+            drawMatrix(sMatrix, sx, sy, p.facing, {
+                O: "#090d16",
                 A: f.standColor,
-                E: "#ffffff",
-                G: "#fef08a",
+                L: "#ffffff",
+                E: "#fef08a",
+                G: "#ffffff",
                 W: "#ffffff"
             }, 3);
+
+            // Multi-arm ORA/MUDA afterimages during Heavy or Super
+            if (p.state === "heavy" || p.state === "super") {
+                ctx.globalAlpha = 0.55;
+                const jitterX = Math.sin(game.tick * 1.3) * 14;
+                const jitterY = Math.cos(game.tick * 1.1) * 8;
+                drawMatrix(CPS3_STAND_RUSH, sx + p.facing * 16 + jitterX, sy - 10 + jitterY, p.facing, {
+                    O: f.standColor, A: "#ffffff", L: f.standColor, E: "#fff", G: "#fff", W: "#fff"
+                }, 3);
+            }
             ctx.restore();
         }
 
-        // 2. Pixelated Ground Shadow
-        ctx.fillStyle = "rgba(0,0,0,0.5)";
-        ctx.fillRect(Math.round(p.x - 21), 265, 42, 6);
+        // 2. Soft Oval Arena Shadow
+        ctx.fillStyle = "rgba(24, 16, 8, 0.48)";
+        ctx.beginPath();
+        ctx.ellipse(p.x, 268, 28, 7, 0, 0, Math.PI * 2);
+        ctx.fill();
 
-        // 3. Render Pixel-Matrix Fighter Sprite
+        // 3. Inked & Shaded CPS-3 Fighter Sprite
         ctx.save();
-        if (p.flash > 0 && p.flash % 2 === 0) ctx.filter = "brightness(2.6)";
+        if (p.flash > 0 && p.flash % 2 === 0) ctx.filter = "brightness(2.5)";
 
-        let sprite = FIGHTER_SPRITE_IDLE;
-        if (p.crouching) sprite = FIGHTER_SPRITE_CROUCH;
-        else if (!p.standOn && (p.state === "light" || p.state === "heavy")) sprite = FIGHTER_SPRITE_PUNCH;
+        let sprite = CPS3_FIGHTER_IDLE;
+        if (p.crouching) sprite = CPS3_FIGHTER_CROUCH;
+        else if (!p.standOn && (p.state === "light" || p.state === "heavy")) sprite = CPS3_FIGHTER_PUNCH;
 
-        renderPixelMatrix(sprite, p.x, p.y + bob, p.facing, {
+        drawMatrix(sprite, p.x, p.y + bob, p.facing, {
+            O: "#090d16",
             H: "#0f172a",
             S: "#fed7aa",
+            D: "#d97706",
             V: f.standColor,
             C: f.coatColor,
+            L: f.userColor,
             T: f.userColor,
             P: "#1e293b",
+            R: "#0f172a",
             B: "#020617",
-            F: f.userColor
+            F: "#fed7aa"
         }, 3);
         ctx.restore();
     }
 
     function drawHUD() {
-        // CPS-3 Beveled Arcade Health Bars
-        ctx.fillStyle = "#020617";
-        ctx.fillRect(14, 10, 274, 22);
-        ctx.fillRect(392, 10, 274, 22);
+        // 1. Corner Character Portraits
+        drawCornerPortrait(10, 12, 1, game.p1.f);
+        drawCornerPortrait(628, 12, -1, game.p2.f);
+
+        // 2. Arcade Header Labels ("CHALLENGER" & "1 WIN")
+        ctx.font = "900 11px monospace";
+        ctx.fillStyle = "#f97316";
+        ctx.textAlign = "left";
+        ctx.fillText("CHALLENGER", 58, 13);
+        ctx.textAlign = "right";
+        ctx.fillStyle = "#facc15";
+        ctx.fillText("1 WIN", 622, 13);
+
+        // 3. CPS-3 Golden-Bordered Angled Health Bars
+        ctx.fillStyle = "#450a0a";
+        ctx.fillRect(56, 17, 252, 14);
+        ctx.fillRect(372, 17, 252, 14);
+
+        const p1W = Math.round((game.p1.hp / game.p1.maxHp) * 250);
+        const g1 = ctx.createLinearGradient(57, 0, 307, 0);
+        g1.addColorStop(0, "#dc2626");
+        g1.addColorStop(0.4, "#facc15");
+        g1.addColorStop(1, "#4ade80");
+        ctx.fillStyle = g1;
+        ctx.fillRect(307 - p1W, 18, p1W, 12);
+
+        const p2W = Math.round((game.p2.hp / game.p2.maxHp) * 250);
+        const g2 = ctx.createLinearGradient(373, 0, 623, 0);
+        g2.addColorStop(0, "#4ade80");
+        g2.addColorStop(0.6, "#facc15");
+        g2.addColorStop(1, "#dc2626");
+        ctx.fillStyle = g2;
+        ctx.fillRect(373, 18, p2W, 12);
+
+        // Ornate Gold Trim Around Health Bars
         ctx.strokeStyle = "#facc15";
         ctx.lineWidth = 2;
-        ctx.strokeRect(14, 10, 274, 22);
-        ctx.strokeRect(392, 10, 274, 22);
+        ctx.strokeRect(56, 17, 252, 14);
+        ctx.strokeRect(372, 17, 252, 14);
 
-        const p1W = Math.round((game.p1.hp / game.p1.maxHp) * 268);
-        const hpGrad1 = ctx.createLinearGradient(17, 0, 285, 0);
-        hpGrad1.addColorStop(0, "#dc2626");
-        hpGrad1.addColorStop(1, "#facc15");
-        ctx.fillStyle = hpGrad1;
-        ctx.fillRect(285 - p1W, 13, p1W, 16);
+        // 4. Center Golden Winged Timer Emblem
+        ctx.fillStyle = "#581c87";
+        ctx.beginPath();
+        ctx.moveTo(306, 14);
+        ctx.lineTo(374, 14);
+        ctx.lineTo(364, 38);
+        ctx.lineTo(316, 38);
+        ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = "#facc15";
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
 
-        const p2W = Math.round((game.p2.hp / game.p2.maxHp) * 268);
-        const hpGrad2 = ctx.createLinearGradient(395, 0, 663, 0);
-        hpGrad2.addColorStop(0, "#facc15");
-        hpGrad2.addColorStop(1, "#dc2626");
-        ctx.fillStyle = hpGrad2;
-        ctx.fillRect(395, 13, p2W, 16);
-
-        // Stand Gauges
-        ctx.fillStyle = "#0f172a";
-        ctx.fillRect(16, 35, 180, 8);
-        ctx.fillRect(484, 35, 180, 8);
-        ctx.fillStyle = game.p1.standOn ? "#c084fc" : "#64748b";
-        ctx.fillRect(16, 35, Math.round((game.p1.standGauge / 100) * 180), 8);
-        ctx.fillStyle = game.p2.standOn ? "#c084fc" : "#64748b";
-        ctx.fillRect(664 - Math.round((game.p2.standGauge / 100) * 180), 35, Math.round((game.p2.standGauge / 100) * 180), 8);
-
-        // Pixel Arcade Typography
-        ctx.fillStyle = "#f8fafc";
-        ctx.font = "bold 11px monospace";
-        ctx.fillText(`1P ${game.p1.f.name} [${game.p1.standOn ? "STAND ON" : "OFF"}]`, 16, 55);
-        ctx.textAlign = "right";
-        ctx.fillText(`2P ${game.p2.f.name} [${game.p2.standOn ? "STAND ON" : "OFF"}]`, 664, 55);
-        ctx.textAlign = "center";
+        // Gold Wings Flanking Timer
         ctx.fillStyle = "#facc15";
-        ctx.font = "900 24px monospace";
+        ctx.fillRect(296, 16, 12, 5);
+        ctx.fillRect(300, 23, 9, 4);
+        ctx.fillRect(372, 16, 12, 5);
+        ctx.fillRect(371, 23, 9, 4);
+
+        ctx.fillStyle = "#38bdf8";
+        ctx.font = "900 20px monospace";
+        ctx.textAlign = "center";
         ctx.fillText(String(Math.ceil(game.timer)).padStart(2, "0"), 340, 32);
 
-        // Bottom Super Meters
-        ctx.fillStyle = "#020617";
-        ctx.fillRect(14, 312, 224, 16);
-        ctx.fillRect(442, 312, 224, 16);
-        ctx.strokeStyle = "#c084fc";
-        ctx.strokeRect(14, 312, 224, 16);
-        ctx.strokeRect(442, 312, 224, 16);
+        // 5. "STAND" Gauges Under Health Bars
+        ctx.fillStyle = "#090d16";
+        ctx.fillRect(58, 34, 165, 7);
+        ctx.fillRect(457, 34, 165, 7);
+        ctx.fillStyle = game.p1.standOn ? "#38bdf8" : "#64748b";
+        ctx.fillRect(59, 35, Math.round((game.p1.standGauge / 100) * 163), 5);
+        ctx.fillStyle = game.p2.standOn ? "#38bdf8" : "#64748b";
+        ctx.fillRect(621 - Math.round((game.p2.standGauge / 100) * 163), 35, Math.round((game.p2.standGauge / 100) * 163), 5);
 
-        ctx.fillStyle = game.p1.superMeter >= 100 ? "#f59e0b" : "#c084fc";
-        ctx.fillRect(17, 315, Math.round((game.p1.superMeter / 100) * 218), 10);
-        ctx.fillStyle = game.p2.superMeter >= 100 ? "#f59e0b" : "#c084fc";
-        ctx.fillRect(663 - Math.round((game.p2.superMeter / 100) * 218), 315, Math.round((game.p2.superMeter / 100) * 218), 10);
-
+        ctx.font = "bold 9px monospace";
         ctx.fillStyle = "#fef08a";
-        ctx.font = "bold 10px monospace";
         ctx.textAlign = "left";
-        ctx.fillText(game.p1.superMeter >= 100 ? "TANDEM SUPER READY! [I]" : `STAND POWER ${Math.floor(game.p1.superMeter)}%`, 18, 308);
+        ctx.fillText(`STAND • ${game.p1.f.name}`, 58, 50);
         ctx.textAlign = "right";
-        ctx.fillText(game.p2.superMeter >= 100 ? "SUPER READY!" : `STAND POWER ${Math.floor(game.p2.superMeter)}%`, 662, 308);
-        ctx.textAlign = "left";
+        ctx.fillText(`${game.p2.f.name} • STAND`, 622, 50);
 
+        // 6. Bottom Numbered Super Gauge Crests (CPS-3 Level Box "0"-"3")
+        const p1Lv = Math.floor(game.p1.superMeter / 33);
+        const p2Lv = Math.floor(game.p2.superMeter / 33);
+
+        // P1 Bottom Crest & Pink/Gold Super Bar
+        ctx.fillStyle = "#090d16";
+        ctx.fillRect(12, 306, 30, 28);
+        ctx.strokeStyle = "#facc15";
+        ctx.lineWidth = 2;
+        ctx.strokeRect(12, 306, 30, 28);
+        ctx.fillStyle = "#38bdf8";
+        ctx.font = "900 18px monospace";
+        ctx.textAlign = "center";
+        ctx.fillText(String(p1Lv), 27, 326);
+
+        ctx.fillStyle = "#090d16";
+        ctx.fillRect(44, 320, 190, 12);
+        ctx.strokeStyle = "#facc15";
+        ctx.strokeRect(44, 320, 190, 12);
+        ctx.fillStyle = game.p1.superMeter >= 100 ? "#f59e0b" : "#e879f9";
+        ctx.fillRect(46, 322, Math.round((game.p1.superMeter / 100) * 186), 8);
+
+        // P2 Bottom Crest & Super Bar
+        ctx.fillStyle = "#090d16";
+        ctx.fillRect(638, 306, 30, 28);
+        ctx.strokeStyle = "#facc15";
+        ctx.strokeRect(638, 306, 30, 28);
+        ctx.fillStyle = "#38bdf8";
+        ctx.fillText(String(p2Lv), 653, 326);
+
+        ctx.fillStyle = "#090d16";
+        ctx.fillRect(446, 320, 190, 12);
+        ctx.strokeStyle = "#facc15";
+        ctx.strokeRect(446, 320, 190, 12);
+        ctx.fillStyle = game.p2.superMeter >= 100 ? "#f59e0b" : "#38bdf8";
+        ctx.fillRect(634 - Math.round((game.p2.superMeter / 100) * 186), 322, Math.round((game.p2.superMeter / 100) * 186), 8);
+
+        ctx.textAlign = "left";
         if (game.p1.combo >= 2) {
             ctx.fillStyle = "#facc15";
             ctx.font = "900 18px monospace";
-            ctx.fillText(`${game.p1.combo} HIT COMBO!`, 20, 88);
+            ctx.fillText(`${game.p1.combo} HITS!`, 18, 86);
         }
     }
 
     function drawStage() {
-        // 16-bit Pixel Sky Gradient Bands
-        const bands = ["#070913", "#0d1126", "#17143b", "#241654", "#31186e"];
-        bands.forEach((col, idx) => {
-            ctx.fillStyle = col;
-            ctx.fillRect(0, idx * 54, canvas.width, 54);
+        // Warm Golden Sunset Temple Courtyard Sky (CPS-3 Heritage Palette)
+        const sky = ctx.createLinearGradient(0, 0, 0, 265);
+        sky.addColorStop(0, "#7c3aed");
+        sky.addColorStop(0.45, "#f472b6");
+        sky.addColorStop(0.85, "#fdba74");
+        sky.addColorStop(1, "#fef08a");
+        ctx.fillStyle = sky;
+        ctx.fillRect(0, 0, canvas.width, 266);
+
+        // Distant Temple Archway & KKMMPTC Tower Silhouette
+        ctx.fillStyle = "rgba(120, 53, 15, 0.32)";
+        ctx.fillRect(190, 75, 300, 190);
+        ctx.clearRect(250, 120, 180, 145);
+        ctx.fillStyle = sky;
+        ctx.fillRect(250, 120, 180, 145);
+
+        // Foreground & Midground Carved Sandstone Pillars
+        const pillars = [
+            { x: 26, w: 68, color: "#b45309", shade: "#78350f" },
+            { x: 145, w: 46, color: "#d97706", shade: "#92400e" },
+            { x: 485, w: 46, color: "#d97706", shade: "#92400e" },
+            { x: 582, w: 74, color: "#b45309", shade: "#78350f" }
+        ];
+        pillars.forEach((pl) => {
+            ctx.fillStyle = pl.color;
+            ctx.fillRect(pl.x, 45, pl.w, 221);
+            ctx.fillStyle = pl.shade;
+            ctx.fillRect(pl.x + pl.w - 14, 45, 14, 221);
+            // Carved Hieroglyph / Circuit Bands
+            ctx.fillStyle = "rgba(254, 240, 138, 0.35)";
+            for (let y = 70; y < 240; y += 34) {
+                ctx.fillRect(pl.x + 8, y, pl.w - 24, 3);
+                ctx.fillRect(pl.x + 12, y + 8, pl.w - 32, 2);
+            }
         });
 
-        // Pixelated Stars
-        ctx.fillStyle = "#e0e7ff";
-        for (let i = 0; i < 24; i++) {
-            const sx = (i * 73 + 19) % canvas.width;
-            const sy = (i * 37 + 11) % 110;
-            ctx.fillRect(sx, sy, 3, 3);
-        }
-
-        // Retro Pixel KKMMPTC Campus Facade
-        ctx.fillStyle = "#0f172a";
-        ctx.fillRect(76, 94, 528, 172);
-        ctx.strokeStyle = "#c084fc";
-        ctx.lineWidth = 3;
-        ctx.strokeRect(76, 94, 528, 172);
-
-        ctx.fillStyle = "#facc15";
-        ctx.font = "bold 11px monospace";
-        ctx.textAlign = "center";
-        ctx.fillText("★ KKMMPTC KALLETTUMKARA • KK SHOWDOWN ARENA ★", 340, 114);
-        ctx.textAlign = "left";
-
-        for (let row = 0; row < 3; row++) {
-            for (let col = 0; col < 10; col++) {
-                ctx.fillStyle = (row + col) % 3 === 0 ? "rgba(56,189,248,0.42)" : "rgba(250,204,21,0.22)";
-                ctx.fillRect(108 + col * 48, 128 + row * 38, 28, 20);
-                // Pixel window mullion crossbars
-                ctx.fillStyle = "#090d16";
-                ctx.fillRect(121 + col * 48, 128 + row * 38, 2, 20);
-                ctx.fillRect(108 + col * 48, 137 + row * 38, 28, 2);
-            }
-        }
-
-        // 16-bit Checkered Arcade Floor Tiles
-        ctx.fillStyle = "#1e1b4b";
+        // Warm Sandstone Courtyard Arena Floor
+        const floorGrad = ctx.createLinearGradient(0, 266, 0, 340);
+        floorGrad.addColorStop(0, "#d97706");
+        floorGrad.addColorStop(1, "#78350f");
+        ctx.fillStyle = floorGrad;
         ctx.fillRect(0, 266, canvas.width, 74);
-        for (let tx = 0; tx < canvas.width; tx += 32) {
-            ctx.fillStyle = (tx / 32) % 2 === 0 ? "#2e1065" : "#1e1b4b";
-            ctx.fillRect(tx, 268, 32, 24);
-            ctx.fillStyle = (tx / 32) % 2 === 0 ? "#1e1b4b" : "#2e1065";
-            ctx.fillRect(tx, 292, 32, 48);
+
+        // Perspective Stone Floor Lines
+        ctx.strokeStyle = "rgba(69, 26, 3, 0.55)";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(0, 266);
+        ctx.lineTo(canvas.width, 266);
+        ctx.moveTo(0, 294);
+        ctx.lineTo(canvas.width, 294);
+        for (let i = -2; i <= 8; i++) {
+            ctx.moveTo(i * 95 + 40, 266);
+            ctx.lineTo(i * 135 - 20, 340);
         }
-        ctx.fillStyle = "#c084fc";
-        ctx.fillRect(0, 265, canvas.width, 3);
+        ctx.stroke();
     }
 
     function drawScanlines() {
-        // Subtle Capcom CPS-3 CRT Scanline Overlay
-        ctx.fillStyle = "rgba(0, 0, 0, 0.16)";
+        ctx.fillStyle = "rgba(0, 0, 0, 0.14)";
         for (let y = 0; y < canvas.height; y += 4) {
             ctx.fillRect(0, y, canvas.width, 1);
         }
@@ -2467,25 +2568,29 @@ chatForm.addEventListener("submit", (e) => {
         drawPixelFighter(game.p1);
         drawPixelFighter(game.p2);
 
-        // Pixel-Art Energy Projectiles
+        // Energy Projectiles
         game.projectiles.forEach((pr) => {
             const px = Math.round(pr.x);
             const py = Math.round(pr.y);
-            const sz = pr.r * 2;
             ctx.fillStyle = pr.color;
-            ctx.fillRect(px - pr.r, py - pr.r + 3, sz, sz - 6);
-            ctx.fillRect(px - pr.r + 3, py - pr.r, sz - 6, sz);
+            ctx.shadowColor = pr.color;
+            ctx.shadowBlur = 10;
+            ctx.fillRect(px - pr.r, py - pr.r + 3, pr.r * 2, pr.r * 2 - 6);
+            ctx.fillRect(px - pr.r + 3, py - pr.r, pr.r * 2 - 6, pr.r * 2);
             ctx.fillStyle = "#ffffff";
             ctx.fillRect(px - 3, py - 3, 6, 6);
+            ctx.shadowBlur = 0;
         });
 
-        // Pixel Hit Sparks & JoJo "ゴ" Particles
+        // Hit Sparks & JoJo "ゴゴゴ" Katakana
         game.particles = game.particles.filter((pt) => {
             pt.life--;
             if (pt.text) {
                 pt.y += pt.vy;
+                ctx.fillStyle = "#7e22ce";
+                ctx.font = "900 18px sans-serif";
+                ctx.fillText(pt.text, Math.round(pt.x) + 1, Math.round(pt.y) + 1);
                 ctx.fillStyle = pt.color;
-                ctx.font = "900 16px sans-serif";
                 ctx.fillText(pt.text, Math.round(pt.x), Math.round(pt.y));
             } else {
                 pt.x += pt.vx;
@@ -2498,17 +2603,31 @@ chatForm.addEventListener("submit", (e) => {
 
         drawHUD();
 
+        // Full-Screen Radial Blue CPS-3 Tandem Super Cut-In
         if (game.cutin && game.cutin.timer > 0) {
             game.cutin.timer--;
-            ctx.fillStyle = "rgba(9,11,22,0.88)";
-            ctx.fillRect(0, 115, canvas.width, 72);
-            ctx.strokeStyle = game.cutin.color;
-            ctx.lineWidth = 3;
-            ctx.strokeRect(0, 115, canvas.width, 72);
-            ctx.fillStyle = game.cutin.color;
-            ctx.font = "900 20px monospace";
+            const rad = ctx.createRadialGradient(340, 170, 20, 340, 170, 340);
+            rad.addColorStop(0, "rgba(56, 189, 248, 0.85)");
+            rad.addColorStop(0.5, "rgba(30, 58, 138, 0.88)");
+            rad.addColorStop(1, "rgba(9, 13, 22, 0.94)");
+            ctx.fillStyle = rad;
+            ctx.fillRect(0, 56, canvas.width, 244);
+
+            // Speed Lines
+            ctx.strokeStyle = "#ffffff";
+            ctx.lineWidth = 2;
+            for (let i = 0; i < 16; i++) {
+                const ang = (i / 16) * Math.PI * 2 + game.tick * 0.08;
+                ctx.beginPath();
+                ctx.moveTo(340 + Math.cos(ang) * 60, 170 + Math.sin(ang) * 40);
+                ctx.lineTo(340 + Math.cos(ang) * 340, 170 + Math.sin(ang) * 220);
+                ctx.stroke();
+            }
+
+            ctx.fillStyle = "#facc15";
+            ctx.font = "900 22px monospace";
             ctx.textAlign = "center";
-            ctx.fillText(`ゴゴ ${game.cutin.name}: ${game.cutin.cry} ゴゴ`, 340, 158);
+            ctx.fillText(`★ ${game.cutin.name}: ${game.cutin.cry} ★`, 340, 178);
             ctx.textAlign = "left";
         }
 
@@ -2522,7 +2641,7 @@ chatForm.addEventListener("submit", (e) => {
             ctx.font = "900 21px monospace";
             ctx.textAlign = "center";
             ctx.fillText(game.winnerText, 340, 164);
-            ctx.fillStyle = "#c084fc";
+            ctx.fillStyle = "#38bdf8";
             ctx.font = "bold 12px monospace";
             ctx.fillText("Click 'Roster' to pick another Stand User", 340, 190);
             ctx.textAlign = "left";
