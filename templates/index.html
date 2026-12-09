@@ -199,6 +199,68 @@
         </div>
     </div>
 
+    <!-- AURA Arena: Poly Kombat (CPS-3 Style Arcade Fighter) Modal -->
+    <div id="kombat-modal" class="chess-modal hidden" role="dialog" aria-modal="true" aria-labelledby="kombat-title">
+        <div class="chess-card" style="max-width:740px;width:96vw;padding:14px;background:linear-gradient(180deg,#0b0f1f,#12182d);border:2px solid #f59e0b;">
+            <div class="chess-header" style="margin-bottom:8px;">
+                <div>
+                    <h2 id="kombat-title" style="color:#fbbf24;letter-spacing:1px;text-shadow:0 0 10px rgba(245,158,11,0.5);">🥊 AURA ARENA: POLY KOMBAT</h2>
+                    <p id="kombat-subtitle" class="chess-status" style="color:#38bdf8;">CPS-3 Stand Battle • Select Your KKMMPTC Fighter</p>
+                </div>
+                <button id="close-kombat-btn" class="chess-close-btn" type="button" aria-label="Close Poly Kombat">✕</button>
+            </div>
+
+            <!-- Character Select Screen -->
+            <div id="kombat-select-screen">
+                <div id="kombat-roster-grid" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:10px;"></div>
+                <div id="kombat-char-preview" style="background:rgba(15,23,42,0.85);border:1px solid rgba(56,189,248,0.35);border-radius:10px;padding:10px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+                    <div>
+                        <div id="kombat-prev-name" style="font-size:15px;font-weight:800;color:#fbbf24;">CYBER-BYTE (CT)</div>
+                        <div id="kombat-prev-stand" style="font-size:12px;color:#38bdf8;font-weight:700;">STAND: BINARY STAR</div>
+                        <div id="kombat-prev-desc" style="font-size:11px;color:#cbd5e1;margin-top:2px;">Balanced rushdown & rapid-fire logic barrages.</div>
+                    </div>
+                    <div style="display:flex;gap:8px;align-items:center;">
+                        <select id="kombat-cpu-select" style="background:#1e293b;border:1px solid #f59e0b;color:#fde68a;border-radius:8px;padding:6px 8px;font-size:12px;font-weight:700;">
+                            <option value="AURA">VS: AURA (Boss)</option>
+                            <option value="VOLT">VS: VOLT-SPARK (EEE)</option>
+                            <option value="ROBO">VS: ROBO-MECH (RPA)</option>
+                            <option value="WAVE">VS: WAVE-FREQ (EL)</option>
+                            <option value="BIO">VS: BIO-PULSE (BM)</option>
+                            <option value="CYBER">VS: CYBER-BYTE (CT)</option>
+                        </select>
+                        <button id="kombat-start-btn" type="button" style="background:linear-gradient(135deg,#f59e0b,#dc2626);border:none;color:#fff;padding:8px 16px;border-radius:8px;font-size:13px;font-weight:800;cursor:pointer;letter-spacing:0.5px;">FIGHT!</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Live Arcade Battle Canvas -->
+            <div id="kombat-arena-screen" class="hidden">
+                <canvas id="kombat-canvas" width="680" height="340" style="width:100%;height:auto;border-radius:10px;border:2px solid #38bdf8;background:#090d16;display:block;image-rendering:pixelated;"></canvas>
+
+                <!-- Touch / Click Arcade Controls + Keyboard Legend -->
+                <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-top:8px;">
+                    <div style="display:flex;gap:5px;">
+                        <button class="kb-pad" data-act="left" type="button" style="background:#1e293b;border:1px solid #475569;color:#f8fafc;padding:8px 12px;border-radius:8px;font-weight:800;">◀</button>
+                        <button class="kb-pad" data-act="jump" type="button" style="background:#1e293b;border:1px solid #475569;color:#f8fafc;padding:8px 12px;border-radius:8px;font-weight:800;">▲</button>
+                        <button class="kb-pad" data-act="down" type="button" style="background:#1e293b;border:1px solid #475569;color:#f8fafc;padding:8px 12px;border-radius:8px;font-weight:800;">▼</button>
+                        <button class="kb-pad" data-act="right" type="button" style="background:#1e293b;border:1px solid #475569;color:#f8fafc;padding:8px 12px;border-radius:8px;font-weight:800;">▶</button>
+                    </div>
+                    <div style="display:flex;gap:5px;flex-wrap:wrap;">
+                        <button class="kb-btn" data-move="light" type="button" style="background:#2563eb;border:none;color:#fff;padding:8px 10px;border-radius:8px;font-size:11px;font-weight:800;">[J] LIGHT</button>
+                        <button class="kb-btn" data-move="heavy" type="button" style="background:#dc2626;border:none;color:#fff;padding:8px 10px;border-radius:8px;font-size:11px;font-weight:800;">[K] HEAVY</button>
+                        <button class="kb-btn" data-move="special" type="button" style="background:#0891b2;border:none;color:#fff;padding:8px 10px;border-radius:8px;font-size:11px;font-weight:800;">[L] SPECIAL</button>
+                        <button class="kb-btn" data-move="stand" type="button" style="background:#7c3aed;border:none;color:#fff;padding:8px 10px;border-radius:8px;font-size:11px;font-weight:800;">[U] STAND</button>
+                        <button class="kb-btn" data-move="super" type="button" style="background:linear-gradient(135deg,#f59e0b,#ef4444);border:none;color:#fff;padding:8px 10px;border-radius:8px;font-size:11px;font-weight:800;">[I] SUPER</button>
+                        <button id="kombat-back-btn" type="button" style="background:#334155;border:1px solid #64748b;color:#e2e8f0;padding:8px 10px;border-radius:8px;font-size:11px;font-weight:700;">Roster</button>
+                    </div>
+                </div>
+                <div style="font-size:11px;color:#94a3b8;text-align:center;margin-top:5px;">
+                    Keys: <b>A/D</b> Move • <b>W</b> Jump • <b>S</b> Guard • <b>J</b> Light • <b>K</b> Heavy • <b>L</b> Special • <b>U</b> Summon Stand • <b>I</b> Tandem Super (100% Meter)
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- AURA Arena Ludo Modal -->
     <div id="ludo-modal" class="ludo-modal hidden" role="dialog" aria-modal="true" aria-labelledby="ludo-title">
         <div class="ludo-card">
