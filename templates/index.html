@@ -12,8 +12,8 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="AURA">
     <link rel="manifest" href="{{ url_for('static', filename='manifest.json') }}">
-    <link rel="icon" type="image/png" href="{{ url_for('static', filename='aura_logo.png') }}?v=2">
-    <link rel="apple-touch-icon" href="{{ url_for('static', filename='aura_logo.png') }}?v=2">
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename='aura_logo.png') }}?v=jojoban_v8">
+    <link rel="apple-touch-icon" href="{{ url_for('static', filename='aura_logo.png') }}?v=jojoban_v8">
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
@@ -28,7 +28,7 @@
         <header class="chat-header">
             <div class="header-top">
                 <div class="brand-group">
-                    <div class="brand-avatar"><img src="/static/aura_logo.png?v=2" alt="KKMMPTC Logo"></div>
+                    <div class="brand-avatar"><img src="/static/aura_logo.png?v=jojoban_v8" alt="KKMMPTC Logo"></div>
                     <div class="header-title">
                         <div class="title-row">
                             <h1>AURA</h1>
@@ -290,7 +290,7 @@
 
                 <button id="open-jojo-btn" type="button" style="display:flex;align-items:center;justify-content:space-between;background:linear-gradient(135deg,rgba(192,132,252,0.22),rgba(30,41,59,0.9));border:1px solid rgba(192,132,252,0.5);border-radius:12px;padding:12px 14px;color:#f8fafc;cursor:pointer;text-align:left;">
                     <div>
-                        <div style="font-size:15px;font-weight:800;color:#facc15;">⚡ KK Showdown (CPS-3)</div>
+                        <div style="font-size:15px;font-weight:800;color:#facc15;">⚡ JoJoBan Training (CPS-3)</div>
                         <div style="font-size:11px;color:#cbd5e1;margin-top:2px;">6 KKMMPTC Stand Users • Stand Summon & Tandem Supers</div>
                     </div>
                     <span style="font-size:16px;color:#facc15;">▶</span>
@@ -304,10 +304,10 @@
         <div class="chess-card" style="max-width:740px;width:96vw;padding:14px;background:linear-gradient(180deg,#090b16,#15122b);border:2px solid #c084fc;">
             <div class="chess-header" style="margin-bottom:8px;">
                 <div>
-                    <h2 id="jojo-title" style="color:#facc15;letter-spacing:1px;text-shadow:0 0 10px rgba(192,132,252,0.6);">⚡ KK SHOWDOWN • ARENA FIGHTER (CPS-3)</h2>
-                    <p class="chess-status" style="color:#38bdf8;">Heritage for the Future Style • Stand Summon & Tandem Supers</p>
+                    <h2 id="jojo-title" style="color:#facc15;letter-spacing:1px;text-shadow:0 0 10px rgba(192,132,252,0.6);">⚡ JOJOBAN • CPS-3 TRAINING & TRIALS</h2>
+                    <p class="chess-status" style="color:#38bdf8;">FBNeo Lua Training Mode • Hitboxes, Frame Data & Combo Trials</p>
                 </div>
-                <button id="close-jojo-btn" class="chess-close-btn" type="button" aria-label="Close KK Showdown">✕</button>
+                <button id="close-jojo-btn" class="chess-close-btn" type="button" aria-label="Close JoJoBan Training">✕</button>
             </div>
 
             <!-- Fighter & Stand Roster -->
@@ -328,7 +328,7 @@
                             <option value="BIO">VS: BIO-PULSE (BM)</option>
                             <option value="CYBER">VS: CYBER-BYTE (CT)</option>
                         </select>
-                        <button id="jojo-start-btn" type="button" style="background:linear-gradient(135deg,#9333ea,#dc2626);border:none;color:#fff;padding:8px 18px;border-radius:8px;font-size:13px;font-weight:800;cursor:pointer;">STAND PROUD!</button>
+                        <button id="jojo-start-btn" type="button" style="background:linear-gradient(135deg,#9333ea,#dc2626);border:none;color:#fff;padding:8px 18px;border-radius:8px;font-size:13px;font-weight:800;cursor:pointer;">START TRIAL!</button>
                     </div>
                 </div>
             </div>
@@ -447,7 +447,7 @@
 
     <script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script>
 
-    <script src="{{ url_for('static', filename='script.js') }}?v=cps3_v16"></script>
+    <script src="{{ url_for('static', filename='script.js') }}?v=jojoban_v8"></script>
 
     <script>
         if ("serviceWorker" in navigator) {

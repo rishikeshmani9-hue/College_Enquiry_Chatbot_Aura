@@ -1,0 +1,134 @@
+{
+  "roster": {
+    "JOTARO": [
+      {
+        "name": "Trial 1: Star Platinum Rush",
+        "steps": [
+          "5A",
+          "5B",
+          "5C",
+          "236A"
+        ]
+      },
+      {
+        "name": "Trial 2: Stand On Bread & Butter",
+        "steps": [
+          "S",
+          "2A",
+          "2B",
+          "5C",
+          "236C"
+        ]
+      },
+      {
+        "name": "Trial 3: Star Finger Tandem",
+        "steps": [
+          "5B",
+          "623B",
+          "236AA"
+        ]
+      }
+    ],
+    "DIO": [
+      {
+        "name": "Trial 1: Muda Rush",
+        "steps": [
+          "5A",
+          "5B",
+          "5C",
+          "236A"
+        ]
+      },
+      {
+        "name": "Trial 2: The World Tandem",
+        "steps": [
+          "S",
+          "2A",
+          "5B",
+          "214C",
+          "236AA"
+        ]
+      }
+    ],
+    "KAKYOIN": [
+      {
+        "name": "Trial 1: Hierophant Trap",
+        "steps": [
+          "5A",
+          "5B",
+          "236B"
+        ]
+      },
+      {
+        "name": "Trial 2: Emerald Splash Super",
+        "steps": [
+          "S",
+          "2B",
+          "5C",
+          "236AA"
+        ]
+      }
+    ],
+    "POLNAREFF": [
+      {
+        "name": "Trial 1: Silver Chariot Thrust",
+        "steps": [
+          "5A",
+          "5B",
+          "5C",
+          "236A"
+        ]
+      },
+      {
+        "name": "Trial 2: Armor Off Tandem",
+        "steps": [
+          "S",
+          "2A",
+          "5C",
+          "623C",
+          "236AA"
+        ]
+      }
+    ],
+    "JOSEPH": [
+      {
+        "name": "Trial 1: Hamon Overdrive",
+        "steps": [
+          "5A",
+          "5B",
+          "236A"
+        ]
+      },
+      {
+        "name": "Trial 2: Clacker Volley Super",
+        "steps": [
+          "2A",
+          "5B",
+          "5C",
+          "236AA"
+        ]
+      }
+    ],
+    "AVDOL": [
+      {
+        "name": "Trial 1: Crossfire Hurricane",
+        "steps": [
+          "5A",
+          "5B",
+          "5C",
+          "236B"
+        ]
+      },
+      {
+        "name": "Trial 2: Magician's Red Tandem",
+        "steps": [
+          "S",
+          "2B",
+          "5C",
+          "236AA"
+        ]
+      }
+    ]
+  },
+  "moves": {}
+}

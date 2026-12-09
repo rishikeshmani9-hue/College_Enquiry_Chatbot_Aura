@@ -11,6 +11,7 @@ from dotenv import load_dotenv
 load_dotenv()
 
 app = Flask(__name__)
+app.config['SEND_FILE_MAX_AGE_DEFAULT'] = 0
 app.secret_key = os.getenv("SECRET_KEY", "aura_kkmmptc_secret_2026")
 
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "").strip()

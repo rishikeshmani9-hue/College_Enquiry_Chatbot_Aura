@@ -1736,37 +1736,280 @@ chatForm.addEventListener("submit", (e) => {
 // 3. LIVE WEBSITE SYNC BUTTON (kkmmptc.com)
 // ============================================================================
 (function () {
-    const syncBtn = document.getElementById("sync-site-btn");
-    const chatBox = document.getElementById("chat-box");
-    if (!syncBtn || !chatBox) return;
+    const titleEl = document.getElementById("jojo-title");
+    const modal = titleEl ? titleEl.closest(".chess-modal, [id*='modal']") : document.querySelector("[id*='jojo'], [id*='arena'], [id*='kk']");
+    const canvas = modal ? modal.querySelector("canvas") : null;
+    if (!modal || !canvas) return;
+    const ctx = canvas.getContext("2d");
+    canvas.width = 680;
+    canvas.height = 340;
 
-    syncBtn.addEventListener("click", async () => {
-        const drawer = document.getElementById("menu-drawer");
-        if (drawer) drawer.classList.add("hidden");
+    let trialDB = {
+        JOTARO: [
+            { name: "Trial 1: Star Platinum Chain", steps: ["5A", "5B", "5C", "236A"] },
+            { name: "Trial 2: Stand On Bread & Butter", steps: ["S", "2A", "2B", "5C", "236C"] },
+            { name: "Trial 3: Star Breaker Tandem", steps: ["5B", "623B", "236AA"] }
+        ],
+        DIO: [
+            { name: "Trial 1: Muda Rush", steps: ["5A", "5B", "5C", "236A"] },
+            { name: "Trial 2: The World Tandem", steps: ["S", "2A", "5B", "214C", "236AA"] }
+        ],
+        KAKYOIN: [
+            { name: "Trial 1: Hierophant Trap", steps: ["5A", "5B", "236B"] },
+            { name: "Trial 2: Emerald Splash Super", steps: ["S", "2B", "5C", "236AA"] }
+        ],
+        POLNAREFF: [
+            { name: "Trial 1: Silver Chariot Thrust", steps: ["5A", "5B", "5C", "236A"] },
+            { name: "Trial 2: Armor Off Tandem", steps: ["S", "2A", "5C", "623C", "236AA"] }
+        ]
+    };
 
-        const origText = syncBtn.textContent;
-        syncBtn.textContent = "⏳ Syncing...";
-        syncBtn.disabled = true;
+    const PAL = {
+        JOTARO:    { coat: "#1e3a8a", trim: "#facc15", stand: "#a855f7", standName: "STAR PLATINUM" },
+        DIO:       { coat: "#ca8a04", trim: "#16a34a", stand: "#facc15", standName: "THE WORLD" },
+        KAKYOIN:   { coat: "#15803d", trim: "#facc15", stand: "#38bdf8", standName: "HIEROPHANT GREEN" },
+        POLNAREFF: { coat: "#334155", trim: "#e2e8f0", stand: "#94a3b8", standName: "SILVER CHARIOT" },
+        JOSEPH:    { coat: "#78350f", trim: "#f59e0b", stand: "#ec4899", standName: "HERMIT PURPLE" },
+        AVDOL:     { coat: "#b91c1c", trim: "#facc15", stand: "#f97316", standName: "MAGICIAN'S RED" }
+    };
+    const getPal = (n) => {
+        const up = (n || "").toUpperCase();
+        for (const k of Object.keys(PAL)) if (up.includes(k)) return PAL[k];
+        return { coat: "#1d4ed8", trim: "#facc15", stand: "#38bdf8", standName: "CPS-3 STAND" };
+    };
 
-        try {
-            const res = await fetch("/sync", { method: "POST" });
-            const data = await res.json();
-            const msg = document.createElement("div");
-            msg.className = "message bot-message";
-            msg.innerHTML = `<div class="bubble"><strong>🔄 Website Sync Status</strong><br>${data.message}<br><br>${data.notices.replace(/\n/g, "<br>")}</div>`;
-            chatBox.appendChild(msg);
-            chatBox.scrollTop = chatBox.scrollHeight;
-        } catch (err) {
-            const msg = document.createElement("div");
-            msg.className = "message bot-message";
-            msg.innerHTML = `<div class="bubble">⚠️ Could not reach kkmmptc.com right now — using cached 2026 campus data.</div>`;
-            chatBox.appendChild(msg);
-        } finally {
-            syncBtn.textContent = origText;
-            syncBtn.disabled = false;
+    const st = {
+        charName: "JOTARO", trialIdx: 0, stepIdx: 0, showHitboxes: true, dummyGuard: "OFF",
+        tick: 0, hitStop: 0, shake: 0, banner: 0, log: [],
+        lastMove: "5A — Standing Light", fd: { s: 4, a: 3, r: 7, adv: "+2" },
+        combo: 0, dmg: 0,
+        p1: { x: 220, y: 268, vx: 0, vy: 0, facing: 1, standOn: false, crouch: false, atk: 0, kind: "" },
+        dummy: { x: 350, y: 268, vx: 0, hp: 1000, maxHp: 1000, stun: 0, flash: 0 }
+    };
+    const keys = {};
+
+    fetch("/static/jojoban_trials.json").then(r => r.json()).then(d => {
+        if (d && d.roster && Object.keys(d.roster).length) {
+            trialDB = d.roster;
+            st.charName = Object.keys(trialDB)[0];
+            syncUI();
+        }
+    }).catch(() => {});
+
+    function syncUI() {
+        const rosterCards = modal.querySelectorAll("[data-fighter], [data-char], .fighter-card");
+        const chars = Object.keys(trialDB).slice(0, 6);
+        if (rosterCards.length && chars.length) {
+            rosterCards.forEach((card, idx) => {
+                const ch = chars[idx % chars.length];
+                const p = getPal(ch);
+                card.innerHTML = `<div style="font-weight:800;font-size:12px;color:#facc15;">${ch}</div><div style="font-size:10px;color:#38bdf8;">[${p.standName}] • ${trialDB[ch].length} Trials</div>`;
+                card.style.borderColor = ch === st.charName ? "#facc15" : "";
+                card.onclick = () => { st.charName = ch; st.trialIdx = 0; st.stepIdx = 0; resetPos(); syncUI(); };
+            });
+        }
+        const sel = modal.querySelector("select");
+        const trials = trialDB[st.charName] || [];
+        if (sel && trials.length) {
+            sel.innerHTML = trials.map((t, i) => `<option value="${i}" ${i === st.trialIdx ? "selected" : ""}>${t.name}</option>`).join("");
+            sel.onchange = () => { st.trialIdx = parseInt(sel.value, 10) || 0; st.stepIdx = 0; resetPos(); syncUI(); };
+        }
+        const desc = modal.querySelector("[id*='desc'], [id*='Desc']");
+        if (desc && trials[st.trialIdx]) desc.textContent = "TARGET COMBO: " + trials[st.trialIdx].steps.join("  →  ");
+    }
+
+    function resetPos() {
+        st.p1.x = 220; st.p1.y = 268; st.p1.vx = 0; st.p1.vy = 0; st.p1.atk = 0;
+        st.dummy.x = 340; st.dummy.y = 268; st.dummy.hp = 1000; st.dummy.stun = 0;
+        st.combo = 0; st.dmg = 0;
+    }
+
+    function recordMove(not, label, fd) {
+        st.log.unshift({ not, f: st.tick % 99 });
+        if (st.log.length > 7) st.log.pop();
+        st.lastMove = `${not} — ${label}`;
+        st.fd = fd;
+        const trials = trialDB[st.charName] || [];
+        const cur = trials[st.trialIdx];
+        if (cur && cur.steps.length) {
+            const exp = cur.steps[st.stepIdx].toUpperCase();
+            const got = not.toUpperCase();
+            const ok = got === exp ||
+                (exp.includes("A") && !exp.includes("236") && got === "5A") ||
+                ((exp.includes("B") || exp.includes("C")) && !exp.includes("236") && (got === "5B" || got === "5C")) ||
+                (exp === "S" && got === "S") ||
+                ((exp.includes("236") || exp.includes("623") || exp.includes("214")) && (got === "236A" || got === "236AA"));
+            if (ok) {
+                st.stepIdx++;
+                if (st.stepIdx >= cur.steps.length) {
+                    st.banner = 110; st.stepIdx = 0; st.trialIdx = (st.trialIdx + 1) % trials.length; syncUI();
+                }
+            }
+        }
+    }
+
+    function doMove(kind) {
+        const p = st.p1;
+        p.crouch = Boolean(keys["s"] || keys["arrowdown"]);
+        if (kind === "stand") { p.standOn = !p.standOn; recordMove("S", p.standOn ? "Stand ON" : "Stand OFF", { s: 6, a: 0, r: 8, adv: "0" }); return; }
+        if (kind === "dash")  { p.vx = p.facing * 12; recordMove("66", "Forward Dash", { s: 1, a: 10, r: 4, adv: "0" }); return; }
+        const cfg = {
+            light:   { not: p.crouch ? "2A" : "5A", lbl: "Light Attack",   t: 12, reach: 74,  dmg: 45,  stun: 14, shk: 4,  fd: { s: 4, a: 3, r: 7, adv: "+2" } },
+            heavy:   { not: p.crouch ? "2C" : "5C", lbl: "Heavy Attack",   t: 18, reach: 90,  dmg: 110, stun: 22, shk: 8,  fd: { s: 8, a: 5, r: 14, adv: "-2" } },
+            special: { not: "236A",                 lbl: "Stand Special",  t: 22, reach: 115, dmg: 155, stun: 26, shk: 12, fd: { s: 10, a: 8, r: 16, adv: "-4" } },
+            super:   { not: "236AA",                lbl: "Tandem Super!",  t: 30, reach: 140, dmg: 320, stun: 34, shk: 18, fd: { s: 5, a: 18, r: 20, adv: "+4" } }
+        }[kind];
+        if (!cfg) return;
+        p.atk = cfg.t; p.kind = kind;
+        recordMove(cfg.not, cfg.lbl, cfg.fd);
+        if (Math.abs((p.x + p.facing * cfg.reach * 0.5) - st.dummy.x) <= cfg.reach) {
+            st.hitStop = 4; st.shake = Math.max(st.shake, cfg.shk);
+            if (st.dummyGuard !== "OFF") { st.dummy.vx = p.facing * 4; return; }
+            if (st.dummy.stun <= 0) { st.combo = 0; st.dmg = 0; }
+            const d = Math.max(15, Math.round(cfg.dmg * Math.pow(0.9, st.combo)));
+            st.combo++; st.dmg += d; st.dummy.hp = Math.max(1, st.dummy.hp - d);
+            st.dummy.stun = cfg.stun; st.dummy.flash = 8; st.dummy.vx = p.facing * 5.5;
+        }
+    }
+
+    function drawFighter(ent, pal, isDummy) {
+        const bob = Math.sin(st.tick * 0.14) * 2;
+        const cy = (!isDummy && ent.crouch) ? 22 : 0;
+        if (!isDummy && ent.standOn) {
+            ctx.save();
+            ctx.translate(ent.x - ent.facing * 36, ent.y - 16 + bob);
+            ctx.scale(ent.facing * 1.15, 1.15);
+            ctx.globalAlpha = 0.85; ctx.fillStyle = pal.stand; ctx.strokeStyle = "#090d16"; ctx.lineWidth = 2;
+            ctx.fillRect(-13, -90, 26, 44); ctx.strokeRect(-13, -90, 26, 44);
+            ctx.beginPath(); ctx.arc(1, -101, 10, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            if (ent.atk > 0) { ctx.fillRect(12, -86, 46, 12); ctx.strokeRect(12, -86, 46, 12); }
+            ctx.restore();
+        }
+        ctx.save();
+        ctx.translate(ent.x, ent.y + bob + cy);
+        ctx.scale(ent.facing, 1);
+        if (ent.flash > 0 && ent.flash % 2 === 0) ctx.filter = "brightness(2.4)";
+        ctx.lineWidth = 2; ctx.strokeStyle = "#090d16";
+        ctx.fillStyle = isDummy ? "#334155" : "#1e293b";
+        ctx.fillRect(-14, -48, 11, 46 - cy * 0.5); ctx.strokeRect(-14, -48, 11, 46 - cy * 0.5);
+        ctx.fillRect(4, -48, 11, 46 - cy * 0.5); ctx.strokeRect(4, -48, 11, 46 - cy * 0.5);
+        ctx.fillStyle = isDummy ? "#475569" : pal.coat;
+        ctx.fillRect(-15, -92, 30, 70); ctx.strokeRect(-15, -92, 30, 70);
+        ctx.fillStyle = pal.trim; ctx.fillRect(-15, -52, 30, 6);
+        ctx.fillStyle = "#fed7aa"; ctx.beginPath(); ctx.arc(1, -103, 10, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = "#090d16"; ctx.fillRect(-11, -118, 23, 13);
+        if (!isDummy && ent.atk > 0) {
+            ctx.fillStyle = pal.coat; ctx.fillRect(10, -86, 44, 10); ctx.strokeRect(10, -86, 44, 10);
+            ctx.fillStyle = pal.trim; ctx.beginPath(); ctx.arc(56, -81, 8, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        }
+        ctx.restore();
+
+        if (st.showHitboxes) {
+            ctx.save();
+            ctx.strokeStyle = "#22c55e"; ctx.fillStyle = "rgba(34,197,94,0.14)"; ctx.lineWidth = 1.5;
+            ctx.fillRect(ent.x - 16, ent.y - 54, 32, 54); ctx.strokeRect(ent.x - 16, ent.y - 54, 32, 54);
+            ctx.strokeStyle = "#38bdf8"; ctx.fillStyle = "rgba(56,189,248,0.16)";
+            ctx.fillRect(ent.x - 20, ent.y - 114 + cy, 40, 114 - cy); ctx.strokeRect(ent.x - 20, ent.y - 114 + cy, 40, 114 - cy);
+            if (!isDummy && ent.atk > 0) {
+                const r = ent.kind === "super" ? 130 : ent.kind === "special" ? 105 : ent.kind === "heavy" ? 84 : 68;
+                const hx = ent.facing === 1 ? ent.x + 12 : ent.x - 12 - r;
+                ctx.strokeStyle = "#ef4444"; ctx.fillStyle = "rgba(239,68,68,0.32)";
+                ctx.fillRect(hx, ent.y - 96 + cy, r, 34); ctx.strokeRect(hx, ent.y - 96 + cy, r, 34);
+            }
+            ctx.restore();
+        }
+    }
+
+    function loop() {
+        requestAnimationFrame(loop);
+        if (st.hitStop > 0) { st.hitStop--; return; }
+        st.tick++;
+        const p = st.p1, d = st.dummy;
+        if (keys["a"] || keys["arrowleft"]) p.vx = -4.2;
+        else if (keys["d"] || keys["arrowright"]) p.vx = 4.2;
+        else p.vx *= 0.72;
+        if ((keys["w"] || keys["arrowup"]) && p.y >= 268) p.vy = -11.5;
+        p.vy += 0.65; p.x = Math.max(40, Math.min(640, p.x + p.vx)); p.y = Math.min(268, p.y + p.vy);
+        if (p.y >= 268) p.vy = 0;
+        p.facing = d.x >= p.x ? 1 : -1;
+        if (p.atk > 0) p.atk--;
+        d.x = Math.max(60, Math.min(620, d.x + d.vx)); d.vx *= 0.78;
+        if (d.flash > 0) d.flash--;
+        if (d.stun > 0) d.stun--; else { st.combo = 0; if (d.hp < 1000) d.hp = Math.min(1000, d.hp + 15); }
+
+        ctx.save();
+        if (st.shake > 0) { ctx.translate((Math.random() - 0.5) * st.shake, (Math.random() - 0.5) * st.shake); st.shake *= 0.78; }
+        const bg = ctx.createLinearGradient(0, 0, 0, 268);
+        bg.addColorStop(0, "#090d16"); bg.addColorStop(1, "#1e1b4b");
+        ctx.fillStyle = bg; ctx.fillRect(0, 0, 680, 268);
+        ctx.strokeStyle = "rgba(56,189,248,0.14)"; ctx.lineWidth = 1;
+        for (let x = 0; x <= 680; x += 34) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, 268); ctx.stroke(); }
+        for (let y = 0; y <= 268; y += 34) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(680, y); ctx.stroke(); }
+        ctx.fillStyle = "#0f172a"; ctx.fillRect(0, 268, 680, 72);
+        ctx.strokeStyle = "#38bdf8"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(0, 268); ctx.lineTo(680, 268); ctx.stroke();
+
+        drawFighter(d, { coat: "#334155", trim: "#94a3b8", stand: "#64748b" }, true);
+        drawFighter(p, getPal(st.charName), false);
+
+        ctx.fillStyle = "#1e293b"; ctx.fillRect(16, 14, 286, 14); ctx.fillRect(378, 14, 286, 14);
+        ctx.fillStyle = "#4ade80"; ctx.fillRect(17, 15, 284, 12);
+        ctx.fillStyle = "#facc15"; ctx.fillRect(379, 15, Math.round((d.hp / 1000) * 284), 12);
+        ctx.fillStyle = "#581c87"; ctx.fillRect(310, 10, 60, 26); ctx.strokeStyle = "#facc15"; ctx.strokeRect(310, 10, 60, 26);
+        ctx.fillStyle = "#38bdf8"; ctx.font = "900 18px monospace"; ctx.textAlign = "center"; ctx.fillText("∞", 340, 29);
+
+        const trials = trialDB[st.charName] || [];
+        const cur = trials[st.trialIdx];
+        if (cur) {
+            ctx.fillStyle = "rgba(9,13,22,0.85)"; ctx.fillRect(175, 42, 330, 38); ctx.strokeStyle = "#facc15"; ctx.strokeRect(175, 42, 330, 38);
+            ctx.font = "bold 10px monospace"; ctx.fillStyle = "#facc15"; ctx.fillText(`${st.charName} • ${cur.name}`, 340, 55);
+            ctx.fillStyle = "#38bdf8"; ctx.font = "bold 11px monospace";
+            ctx.fillText(cur.steps.map((s, i) => i < st.stepIdx ? `[✓${s}]` : s).join(" → "), 340, 71);
+        }
+        ctx.textAlign = "right"; ctx.font = "bold 10px monospace"; ctx.fillStyle = "#e2e8f0";
+        ctx.fillText(`LAST: ${st.lastMove}`, 662, 42);
+        ctx.fillStyle = "#4ade80"; ctx.fillText(`STARTUP:${st.fd.s}F ACTIVE:${st.fd.a}F REC:${st.fd.r}F ADV:${st.fd.adv}F`, 662, 55);
+        ctx.fillStyle = "#facc15"; ctx.fillText(`COMBO:${st.combo} (${st.dmg} DMG) | HITBOX[H]:${st.showHitboxes ? "ON" : "OFF"} | GUARD[G]:${st.dummyGuard}`, 662, 68);
+        ctx.textAlign = "left";
+        st.log.forEach((it, i) => { ctx.fillStyle = i === 0 ? "#facc15" : "rgba(226,232,240,0.65)"; ctx.fillText(`${String(it.f).padStart(2, "0")}F ▸ ${it.not}`, 16, 52 + i * 13); });
+        if (st.banner > 0) {
+            st.banner--; ctx.fillStyle = "rgba(9,13,22,0.9)"; ctx.fillRect(170, 135, 340, 48); ctx.strokeStyle = "#4ade80"; ctx.strokeRect(170, 135, 340, 48);
+            ctx.fillStyle = "#4ade80"; ctx.font = "900 18px monospace"; ctx.textAlign = "center"; ctx.fillText("★ TRIAL COMPLETE! ★", 340, 165);
+        }
+        ctx.restore();
+    }
+
+    window.addEventListener("keydown", (e) => {
+        if (modal.classList.contains("hidden")) return;
+        const k = e.key.toLowerCase();
+        if (!keys[k]) {
+            keys[k] = true;
+            if (k === "j") doMove("light");
+            else if (k === "k") doMove("heavy");
+            else if (k === "l") doMove("special");
+            else if (k === "u") doMove("stand");
+            else if (k === "i") doMove("super");
+            else if (k === "shift") doMove("dash");
+            else if (k === "h") st.showHitboxes = !st.showHitboxes;
+            else if (k === "g") st.dummyGuard = st.dummyGuard === "OFF" ? "STAND" : st.dummyGuard === "STAND" ? "CROUCH" : "OFF";
+            else if (k === "r") resetPos();
         }
     });
-})();
+    window.addEventListener("keyup", (e) => { keys[e.key.toLowerCase()] = false; });
+
+    modal.querySelectorAll("button").forEach((b) => {
+        const txt = b.textContent.toUpperCase();
+        if (txt.includes("DASH")) b.onclick = () => doMove("dash");
+        else if (txt.includes("LIGHT")) b.onclick = () => doMove("light");
+        else if (txt.includes("HEAVY")) b.onclick = () => doMove("heavy");
+        else if (txt.includes("SPECIAL")) b.onclick = () => doMove("special");
+        else if (txt.includes("STAND") && !txt.includes("TRIAL")) b.onclick = () => doMove("stand");
+        else if (txt.includes("TANDEM")) b.onclick = () => doMove("super");
+        else if (txt.includes("TRIAL") || txt.includes("ROSTER")) b.onclick = resetPos;
+    });
+
+    syncUI();
+    loop();
+})())();
 
 
 // ============================================================================
