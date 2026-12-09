@@ -261,6 +261,67 @@
         </div>
     </div>
 
+    <!-- AURA Arena: JoJo CPS-3 Stand Fighter Modal -->
+    <div id="jojo-modal" class="chess-modal hidden" role="dialog" aria-modal="true" aria-labelledby="jojo-title">
+        <div class="chess-card" style="max-width:740px;width:96vw;padding:14px;background:linear-gradient(180deg,#090b16,#15122b);border:2px solid #c084fc;">
+            <div class="chess-header" style="margin-bottom:8px;">
+                <div>
+                    <h2 id="jojo-title" style="color:#facc15;letter-spacing:1px;text-shadow:0 0 10px rgba(192,132,252,0.6);">ゴゴゴ JOJO STAND KOMBAT (CPS-3)</h2>
+                    <p class="chess-status" style="color:#38bdf8;">Heritage for the Future Style • Stand Summon & Tandem Supers</p>
+                </div>
+                <button id="close-jojo-btn" class="chess-close-btn" type="button" aria-label="Close JoJo Kombat">✕</button>
+            </div>
+
+            <!-- Fighter & Stand Roster -->
+            <div id="jojo-select-screen">
+                <div id="jojo-roster-grid" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:10px;"></div>
+                <div style="background:rgba(15,23,42,0.88);border:1px solid rgba(192,132,252,0.4);border-radius:10px;padding:10px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+                    <div>
+                        <div id="jojo-prev-name" style="font-size:15px;font-weight:800;color:#facc15;">CYBER-BYTE (CT)</div>
+                        <div id="jojo-prev-stand" style="font-size:12px;color:#c084fc;font-weight:700;">STAND: BINARY STAR</div>
+                        <div id="jojo-prev-desc" style="font-size:11px;color:#cbd5e1;margin-top:2px;">Balanced rushdown & rapid-fire ORA logic barrages.</div>
+                    </div>
+                    <div style="display:flex;gap:8px;align-items:center;">
+                        <select id="jojo-cpu-select" style="background:#1e1b4b;border:1px solid #facc15;color:#fef08a;border-radius:8px;padding:6px 8px;font-size:12px;font-weight:700;">
+                            <option value="AURA">VS: AURA CORE (Boss)</option>
+                            <option value="VOLT">VS: VOLT-SPARK (EEE)</option>
+                            <option value="ROBO">VS: ROBO-MECH (RPA)</option>
+                            <option value="WAVE">VS: WAVE-FREQ (EL)</option>
+                            <option value="BIO">VS: BIO-PULSE (BM)</option>
+                            <option value="CYBER">VS: CYBER-BYTE (CT)</option>
+                        </select>
+                        <button id="jojo-start-btn" type="button" style="background:linear-gradient(135deg,#9333ea,#dc2626);border:none;color:#fff;padding:8px 18px;border-radius:8px;font-size:13px;font-weight:800;cursor:pointer;">STAND PROUD!</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CPS-3 Arcade Canvas -->
+            <div id="jojo-arena-screen" class="hidden">
+                <canvas id="jojo-canvas" width="680" height="340" style="width:100%;height:auto;border-radius:10px;border:2px solid #c084fc;background:#090d16;display:block;image-rendering:pixelated;"></canvas>
+
+                <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-top:8px;">
+                    <div style="display:flex;gap:5px;">
+                        <button class="jj-pad" data-act="left" type="button" style="background:#1e293b;border:1px solid #475569;color:#f8fafc;padding:8px 12px;border-radius:8px;font-weight:800;">◀</button>
+                        <button class="jj-pad" data-act="jump" type="button" style="background:#1e293b;border:1px solid #475569;color:#f8fafc;padding:8px 12px;border-radius:8px;font-weight:800;">▲</button>
+                        <button class="jj-pad" data-act="down" type="button" style="background:#1e293b;border:1px solid #475569;color:#f8fafc;padding:8px 12px;border-radius:8px;font-weight:800;">▼</button>
+                        <button class="jj-pad" data-act="right" type="button" style="background:#1e293b;border:1px solid #475569;color:#f8fafc;padding:8px 12px;border-radius:8px;font-weight:800;">▶</button>
+                    </div>
+                    <div style="display:flex;gap:5px;flex-wrap:wrap;">
+                        <button class="jj-btn" data-move="light" type="button" style="background:#2563eb;border:none;color:#fff;padding:8px 10px;border-radius:8px;font-size:11px;font-weight:800;">[J] LIGHT</button>
+                        <button class="jj-btn" data-move="heavy" type="button" style="background:#dc2626;border:none;color:#fff;padding:8px 10px;border-radius:8px;font-size:11px;font-weight:800;">[K] HEAVY</button>
+                        <button class="jj-btn" data-move="special" type="button" style="background:#0891b2;border:none;color:#fff;padding:8px 10px;border-radius:8px;font-size:11px;font-weight:800;">[L] SPECIAL</button>
+                        <button class="jj-btn" data-move="stand" type="button" style="background:#7c3aed;border:none;color:#fff;padding:8px 10px;border-radius:8px;font-size:11px;font-weight:800;">[U] STAND</button>
+                        <button class="jj-btn" data-move="super" type="button" style="background:linear-gradient(135deg,#f59e0b,#ef4444);border:none;color:#fff;padding:8px 10px;border-radius:8px;font-size:11px;font-weight:800;">[I] TANDEM</button>
+                        <button id="jojo-back-btn" type="button" style="background:#334155;border:1px solid #64748b;color:#e2e8f0;padding:8px 10px;border-radius:8px;font-size:11px;font-weight:700;">Roster</button>
+                    </div>
+                </div>
+                <div style="font-size:11px;color:#94a3b8;text-align:center;margin-top:5px;">
+                    <b>A/D</b> Move • <b>W</b> Jump • <b>S</b> Guard • <b>J</b> Light • <b>K</b> Heavy • <b>L</b> Special • <b>U</b> Toggle Stand • <b>I</b> Tandem Super (100% Meter)
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- AURA Arena Ludo Modal -->
     <div id="ludo-modal" class="ludo-modal hidden" role="dialog" aria-modal="true" aria-labelledby="ludo-title">
         <div class="ludo-card">
