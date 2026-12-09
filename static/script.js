@@ -1955,6 +1955,7 @@ chatForm.addEventListener("submit", (e) => {
             return;
         }
         if (move === "stand") {
+            playArcadeSfx("stand");
             if (p.standGauge > 15) {
                 p.standOn = !p.standOn;
                 spawnMenacing(p.x, p.y - 30, p.f.standColor);
@@ -2009,6 +2010,7 @@ chatForm.addEventListener("submit", (e) => {
             p.vx = p.facing * 11.5; // High-speed Stand rush dash
             p.attackBox = { w: 145, h: 66, dmg: 26 * p.f.power, stun: 30, standHit: true, isSuper: true, launch: -8.5 };
             game.cutin = { name: p.f.name, cry: p.f.cry, color: p.f.standColor, timer: 34 };
+            playArcadeSfx("super");
             game.hitStop = 9;
             spawnDust(p.x, 266, p.facing, 10);
             for (let i = 0; i < 6; i++) spawnMenacing(p.x, p.y - 20, p.f.standColor);
@@ -2042,6 +2044,7 @@ chatForm.addEventListener("submit", (e) => {
         attacker.superMeter = Math.min(100, attacker.superMeter + (guarding ? 6 : 16));
         defender.superMeter = Math.min(100, defender.superMeter + 8);
         game.hitStop = isSuper ? 9 : 4;
+        playArcadeSfx(isSuper || dmg >= 12 ? "heavy" : "hit");
         game.shake = isSuper ? 12 : 5;
 
         for (let i = 0; i < (isSuper ? 16 : 8); i++) {
@@ -2179,370 +2182,371 @@ chatForm.addEventListener("submit", (e) => {
     }
 
     // ========================================================================
-    // AUTHENTIC CAPCOM CPS-3 ARCADE RENDERER (GOLDEN WINGED HUD + INKED SPRITES)
+    // FULL-SCALE CAPCOM CPS-3 ANIME FIGHTER ENGINE & WEB AUDIO ARCADE SFX
     // ========================================================================
+    const audioCtx = (window.AudioContext || window.webkitAudioContext) ? new (window.AudioContext || window.webkitAudioContext)() : null;
+    function playArcadeSfx(type) {
+        if (!audioCtx) return;
+        if (audioCtx.state === "suspended") audioCtx.resume();
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
 
-    const PORTRAIT_MATRIX = [
-        "..OOOOOOOOOO..",
-        ".OHHHHHHHHHHO.",
-        "OHHHHHHHHHHHHO",
-        "OHHSSSSSSSSSHO",
-        "OHSVVVVVVVVVSO",
-        "OHSVVVVVVVVVSO",
-        "OHSDSSSSSSDSHO",
-        ".OSSSSSSSSSSO.",
-        ".OSSDSSSSSSOO.",
-        "..OSSSSSSSO...",
-        "..OOSSSSSOO...",
-        ".OCCOOOOOCCO..",
-        "OCCCCCOCCCCCO.",
-        "OCCCCCCCCCCCO."
-    ];
-
-    const CPS3_FIGHTER_IDLE = [
-        ".......OOOOOOOO.........",
-        "......OHHHHHHHHO........",
-        ".....OHHHHHHHHHHO.......",
-        ".....OHSSSSSSSSHO.......",
-        ".....OHSVVVVVVVSO.......",
-        ".....OHSDSSSSSSHO.......",
-        "......OSSSSSSSO.........",
-        ".......OOOOOOO..........",
-        ".....OOCCCCCCCOO........",
-        "....OCLCCCCCCCLCO.......",
-        "...OOCLCTTTTTCLCOO......",
-        "..OOC.CCTTTTTCC.COO.....",
-        "..OSC.CCTTTTTCC.CSO.....",
-        "..OFF.CCTTTTTCC.FFO.....",
-        "...OO.CCTTTTTCC.OO......",
-        "......CCTTTTTCC.........",
-        "......OOTTTTTTO.........",
-        "......OPPPPPPPO.........",
-        ".....OPPRPPPPRPO........",
-        ".....OPPPO.OPPPO........",
-        "....OPPRO...OPPRO.......",
-        "....OPPPO...OPPPO.......",
-        "....OPPPO...OPPPO.......",
-        "...OBBBBO...OBBBBO......",
-        "..OBBBBBO...OBBBBBO.....",
-        "..OOOOOOO...OOOOOOO....."
-    ];
-
-    const CPS3_FIGHTER_WALK = [
-        ".......OOOOOOOO.........",
-        "......OHHHHHHHHO........",
-        ".....OHHHHHHHHHHO.......",
-        ".....OHSSSSSSSSHO.......",
-        ".....OHSVVVVVVVSO.......",
-        ".....OHSDSSSSSSHO.......",
-        "......OSSSSSSSO.........",
-        ".......OOOOOOO..........",
-        ".....OOCCCCCCCOO........",
-        "....OCLCCCCCCCLCO.......",
-        "...OOCLCTTTTTCLCOO......",
-        "..OOC.CCTTTTTCC.COO.....",
-        "..OFF.CCTTTTTCC.FFO.....",
-        "......CCTTTTTCC.........",
-        "......OOTTTTTTO.........",
-        ".....OPPPPPPPPPO........",
-        "....OPPRPO..OPPRPO......",
-        "...OPPPO......OPPPO.....",
-        "..OPPRO........OPPRO....",
-        "..OPPPO........OPPPO....",
-        ".OBBBBO........OBBBBO...",
-        ".OOOOOO........OOOOOO..."
-    ];
-
-    const CPS3_FIGHTER_JUMP = [
-        ".......OOOOOOOO.........",
-        "......OHHHHHHHHO........",
-        ".....OHHHHHHHHHHO.......",
-        ".....OHSSSSSSSSHO.......",
-        ".....OHSVVVVVVVSO.......",
-        ".....OHSDSSSSSSHO.......",
-        "......OSSSSSSSO.........",
-        ".......OOOOOOO..........",
-        "....OOOCCCCCCCOOO.......",
-        "...OCLCCCCCCCCCLCO......",
-        "..OFF.CCTTTTTCC.FFO.....",
-        "......CCTTTTTCC.........",
-        "......OOTTTTTTO.........",
-        "....OOPPPPPPPPPOO.......",
-        "...OPPRPO...OPPRPO......",
-        "..OBBBBO.....OBBBBO.....",
-        "..OOOOOO.....OOOOOO....."
-    ];
-
-    const CPS3_FIGHTER_PUNCH = [
-        ".......OOOOOOOO.........",
-        "......OHHHHHHHHO........",
-        ".....OHHHHHHHHHHO.......",
-        ".....OHSSSSSSSSHO.......",
-        ".....OHSVVVVVVVSO.......",
-        ".....OHSDSSSSSSHO.......",
-        "......OSSSSSSSO.........",
-        ".......OOOOOOO..........",
-        ".....OOCCCCCCCCOOOOOOO..",
-        "....OCLCCCCCCCCLLLLFFFO.",
-        "...OOCLCTTTTTCCCCCCCCOO.",
-        "..OOC.CCTTTTTCC.OOOOOO..",
-        "..OFF.CCTTTTTCC.........",
-        "...OO.CCTTTTTCC.........",
-        "......OOTTTTTTO.........",
-        "......OPPPPPPPO.........",
-        ".....OPPRPPPPRPO........",
-        "....OPPPO...OPPPO.......",
-        "...OPPRO.....OPPRO......",
-        "...OPPPO.....OPPPO......",
-        "..OBBBBO.....OBBBBO.....",
-        ".OBBBBBO.....OBBBBBO....",
-        ".OOOOOOO.....OOOOOOO...."
-    ];
-
-    const CPS3_FIGHTER_CROUCH = [
-        "........................",
-        "........................",
-        "........................",
-        ".......OOOOOOOO.........",
-        "......OHHHHHHHHO........",
-        ".....OHHHHHHHHHHO.......",
-        ".....OHSSSSSSSSHO.......",
-        ".....OHSVVVVVVVSO.......",
-        ".....OHSDSSSSSSHO.......",
-        "......OSSSSSSSO.........",
-        "....OOCCCCCCCCCOO.......",
-        "...OOCLCTTTTTCLCOO......",
-        "..OFF.CCTTTTTCC.FFO.....",
-        "......OOTTTTTTO.........",
-        "....OOPPPPPPPPPOO.......",
-        "...OPPRPO...OPPRPO......",
-        "..OBBBBO.....OBBBBO.....",
-        ".OBBBBBO.....OBBBBBO....",
-        ".OOOOOOO.....OOOOOOO...."
-    ];
-
-    const CPS3_STAND_IDLE = [
-        "........OOOOOOOO..........",
-        ".......OAAAAAAAOO.........",
-        "......OALAAAAAAALO........",
-        "......OAEEAAAAEEAO........",
-        "......OAAAAAAAAAAO........",
-        ".......OAAAAAAAAO.........",
-        "....OOOOAAAAAAAAOOOO......",
-        "...OALAAAAAAAAAAAAALO.....",
-        "..OAL.AAAAAGGGAAAAA.LO....",
-        "..OAL.AAAAAGGGAAAAA.LO....",
-        ".OWWO.AAAAAAAAAAAAA.OWWO..",
-        ".OWWO..OAAAAAAAAAO..OWWO..",
-        "..OO....OAAAAAAAO....OO...",
-        "........OAAAAAAAO.........",
-        ".........OAAAAAO..........",
-        "........OAAAAAAAO.........",
-        ".......OAAAO.OAAAO........",
-        "......OAAAO...OAAAO.......",
-        "......OAAO.....OAAO.......",
-        ".......OO.......OO........"
-    ];
-
-    const CPS3_STAND_RUSH = [
-        "........OOOOOOOO..........",
-        ".......OAAAAAAAOO.........",
-        "......OALAAAAAAALO........",
-        "......OAEEAAAAEEAO........",
-        "......OAAAAAAAAAAO........",
-        ".......OAAAAAAAAO.........",
-        "....OOOOAAAAAAAAOOOOOOO...",
-        "...OALAAAAAAAAAAAAAWWWWO..",
-        "..OAL.AAAAAGGGAAAAAAAAOO..",
-        "..OAL.AAAAAGGGAAAAAWWWWO..",
-        ".OWWO.AAAAAAAAAAAAAAAAOO..",
-        "..OO...OAAAAAAAAAAAWWWWO..",
-        "........OAAAAAAAO..OOOO...",
-        ".........OAAAAAO..........",
-        "........OAAAAAAAO.........",
-        ".......OAAAO.OAAAO........",
-        "......OAAAO...OAAAO.......",
-        "......OAAO.....OAAO.......",
-        ".......OO.......OO........"
-    ];
-
-    function drawMatrix(matrix, cx, bottomY, facing, palette, scale) {
-        const h = matrix.length;
-        const w = matrix[0].length;
-        const sx = Math.round(cx - (w * scale) / 2);
-        const sy = Math.round(bottomY - h * scale);
-        for (let r = 0; r < h; r++) {
-            const row = matrix[r];
-            for (let c = 0; c < w; c++) {
-                const ch = row[c];
-                if (!ch || ch === ".") continue;
-                const col = palette[ch];
-                if (!col) continue;
-                const dc = facing === 1 ? c : (w - 1 - c);
-                ctx.fillStyle = col;
-                ctx.fillRect(sx + dc * scale, sy + r * scale, scale, scale);
-            }
+        if (type === "hit") {
+            osc.type = "sawtooth";
+            osc.frequency.setValueAtTime(160, now);
+            osc.frequency.exponentialRampToValueAtTime(42, now + 0.14);
+            gain.gain.setValueAtTime(0.28, now);
+            gain.gain.exponentialRampToValueAtTime(0.01, now + 0.14);
+            osc.start(now);
+            osc.stop(now + 0.14);
+        } else if (type === "heavy") {
+            osc.type = "square";
+            osc.frequency.setValueAtTime(120, now);
+            osc.frequency.exponentialRampToValueAtTime(28, now + 0.24);
+            gain.gain.setValueAtTime(0.35, now);
+            gain.gain.exponentialRampToValueAtTime(0.01, now + 0.24);
+            osc.start(now);
+            osc.stop(now + 0.24);
+        } else if (type === "stand") {
+            osc.type = "triangle";
+            osc.frequency.setValueAtTime(220, now);
+            osc.frequency.exponentialRampToValueAtTime(660, now + 0.22);
+            gain.gain.setValueAtTime(0.22, now);
+            gain.gain.exponentialRampToValueAtTime(0.01, now + 0.22);
+            osc.start(now);
+            osc.stop(now + 0.22);
+        } else if (type === "super") {
+            osc.type = "sawtooth";
+            osc.frequency.setValueAtTime(180, now);
+            osc.frequency.exponentialRampToValueAtTime(880, now + 0.45);
+            gain.gain.setValueAtTime(0.32, now);
+            gain.gain.exponentialRampToValueAtTime(0.01, now + 0.45);
+            osc.start(now);
+            osc.stop(now + 0.45);
         }
     }
 
     function drawCornerPortrait(x, y, facing, f) {
+        ctx.save();
         ctx.fillStyle = "#090d16";
-        ctx.fillRect(x, y, 42, 42);
+        ctx.fillRect(x, y, 44, 44);
         ctx.strokeStyle = "#facc15";
-        ctx.lineWidth = 2;
-        ctx.strokeRect(x, y, 42, 42);
+        ctx.lineWidth = 2.5;
+        ctx.strokeRect(x, y, 44, 44);
         ctx.strokeStyle = "#7e22ce";
-        ctx.strokeRect(x - 2, y - 2, 46, 46);
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(x - 2, y - 2, 48, 48);
 
-        const kaoKey = FIGHTER_KAO_MAP[f.id];
-        const kaoImg = kaoKey && KK_SPRITES[kaoKey];
+        const kaoKey = (typeof FIGHTER_KAO_MAP !== "undefined") ? FIGHTER_KAO_MAP[f.id] : null;
+        const kaoImg = kaoKey && (typeof KK_SPRITES !== "undefined") ? KK_SPRITES[kaoKey] : null;
         if (kaoImg && kaoImg.complete && kaoImg.naturalWidth > 0) {
             ctx.save();
             if (facing === -1) {
-                ctx.translate(x + 41, y + 1);
+                ctx.translate(x + 42, y + 2);
                 ctx.scale(-1, 1);
                 ctx.drawImage(kaoImg, 0, 0, Math.min(96, kaoImg.naturalWidth), Math.min(96, kaoImg.naturalHeight), 0, 0, 40, 40);
             } else {
-                ctx.drawImage(kaoImg, 0, 0, Math.min(96, kaoImg.naturalWidth), Math.min(96, kaoImg.naturalHeight), x + 1, y + 1, 40, 40);
+                ctx.drawImage(kaoImg, 0, 0, Math.min(96, kaoImg.naturalWidth), Math.min(96, kaoImg.naturalHeight), x + 2, y + 2, 40, 40);
             }
+            ctx.restore();
             ctx.restore();
             return;
         }
 
-        drawMatrix(PORTRAIT_MATRIX, x + 21, y + 40, facing, {
-            O: "#090d16",
-            H: "#0f172a",
-            S: "#fed7aa",
-            D: "#d97706",
-            V: f.standColor,
-            C: f.userColor
-        }, 2.6);
-    }
-
-    function drawPixelFighter(p) {
-        const f = p.f;
-        const bob = p.state === "idle" ? Math.round(Math.sin(game.tick * 0.16)) * 2 : 0;
-
-        // 0. Kinetic Dash / Velocity Afterimages
-        p.afterimages.forEach((img) => {
-            ctx.save();
-            ctx.globalAlpha = img.alpha * 0.65;
-            drawMatrix(CPS3_FIGHTER_WALK, img.x, img.y, img.facing, {
-                O: f.standColor, H: f.standColor, S: f.standColor, D: f.standColor,
-                V: "#ffffff", C: f.standColor, L: "#ffffff", T: "#ffffff",
-                P: f.standColor, R: f.standColor, B: f.standColor, F: "#ffffff"
-            }, 3);
-            ctx.restore();
-        });
-
-        // 1. Spring-Animated Multi-Arm CPS-3 Stand Projection
-        if (p.standOn) {
-            const attacking = (p.state === "light" || p.state === "heavy" || p.state === "super");
-            const sMatrix = attacking ? CPS3_STAND_RUSH : CPS3_STAND_IDLE;
-
-            ctx.save();
-            ctx.globalAlpha = 0.85;
-            ctx.shadowColor = f.standColor;
-            ctx.shadowBlur = 14;
-            drawMatrix(sMatrix, p.standX, p.standY, p.facing, {
-                O: "#090d16",
-                A: f.standColor,
-                L: "#ffffff",
-                E: "#fef08a",
-                G: "#ffffff",
-                W: "#ffffff"
-            }, 3);
-
-            if (p.state === "heavy" || p.state === "super") {
-                ctx.globalAlpha = 0.55;
-                const jitterX = Math.sin(game.tick * 1.4) * 16;
-                const jitterY = Math.cos(game.tick * 1.2) * 9;
-                drawMatrix(CPS3_STAND_RUSH, p.standX + p.facing * 18 + jitterX, p.standY - 10 + jitterY, p.facing, {
-                    O: f.standColor, A: "#ffffff", L: f.standColor, E: "#fff", G: "#fff", W: "#fff"
-                }, 3);
-            }
-            ctx.restore();
-        }
-
-        // 2. Dynamic Ground Shadow (shrinks slightly when jumping high)
-        const heightFactor = Math.max(0.45, 1 - (265 - p.y) / 220);
-        ctx.fillStyle = "rgba(24, 16, 8, 0.48)";
+        // Detailed Anime Portrait Fallback
+        ctx.translate(x + 22, y + 24);
+        ctx.scale(facing, 1);
+        // Collar
+        ctx.fillStyle = f.coatColor;
+        ctx.fillRect(-16, 8, 32, 12);
+        // Face
+        ctx.fillStyle = "#fed7aa";
         ctx.beginPath();
-        ctx.ellipse(p.x, 268, 28 * heightFactor, 7 * heightFactor, 0, 0, Math.PI * 2);
+        ctx.moveTo(-10, -10);
+        ctx.lineTo(10, -10);
+        ctx.lineTo(11, 4);
+        ctx.lineTo(2, 12);
+        ctx.lineTo(-9, 6);
+        ctx.closePath();
         ctx.fill();
-
-        // 3. Multi-Frame Inked & Shaded CPS-3 Fighter Sprite
-        ctx.save();
-        if (p.flash > 0 && p.flash % 2 === 0) ctx.filter = "brightness(2.5)";
-
-        let sprite = CPS3_FIGHTER_IDLE;
-        if (!p.grounded) sprite = CPS3_FIGHTER_JUMP;
-        else if (p.crouching) sprite = CPS3_FIGHTER_CROUCH;
-        else if (!p.standOn && (p.state === "light" || p.state === "heavy")) sprite = CPS3_FIGHTER_PUNCH;
-        else if (p.state === "walk" || p.dashTimer > 0) {
-            sprite = (Math.floor(game.tick / 6) % 2 === 0) ? CPS3_FIGHTER_WALK : CPS3_FIGHTER_IDLE;
-        }
-
-        drawMatrix(sprite, p.x, p.y + bob, p.facing, {
-            O: "#090d16",
-            H: "#0f172a",
-            S: "#fed7aa",
-            D: "#d97706",
-            V: f.standColor,
-            C: f.coatColor,
-            L: f.userColor,
-            T: f.userColor,
-            P: "#1e293b",
-            R: "#0f172a",
-            B: "#020617",
-            F: "#fed7aa"
-        }, 3);
+        ctx.strokeStyle = "#090d16";
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+        // Anime Hair
+        ctx.fillStyle = "#0f172a";
+        ctx.beginPath();
+        ctx.moveTo(-13, -4);
+        ctx.lineTo(-10, -17);
+        ctx.lineTo(0, -14);
+        ctx.lineTo(8, -18);
+        ctx.lineTo(13, -8);
+        ctx.lineTo(4, -7);
+        ctx.lineTo(-6, -3);
+        ctx.closePath();
+        ctx.fill();
+        // Glowing Visor / Eyes
+        ctx.fillStyle = f.standColor;
+        ctx.fillRect(-3, -4, 13, 5);
         ctx.restore();
     }
 
+    function drawArticulatedAnimeFighter(p, isStand) {
+        const f = p.f;
+        const t = game.tick;
+        const bob = (p.state === "idle" && p.grounded) ? Math.sin(t * 0.14) * 3 : 0;
+        const walkSwing = (p.state === "walk" || p.dashTimer > 0) ? Math.sin(t * 0.35) * 14 : 0;
+        const attacking = (p.state === "light" || p.state === "heavy" || p.state === "super");
+        const crouchOffset = p.crouching ? 24 : 0;
+        const scale = isStand ? 1.16 : 1.0;
+
+        ctx.save();
+        ctx.translate(isStand ? p.standX : p.x, (isStand ? p.standY : p.y) + bob + crouchOffset);
+        ctx.scale(p.facing * scale, scale);
+
+        if (isStand) {
+            ctx.globalAlpha = 0.84;
+            ctx.shadowColor = f.standColor;
+            ctx.shadowBlur = 16;
+        } else if (p.flash > 0 && p.flash % 2 === 0) {
+            ctx.filter = "brightness(2.4)";
+        }
+
+        const ink = "#090d16";
+        const primary = isStand ? f.standColor : f.coatColor;
+        const trim = isStand ? "#fef08a" : f.userColor;
+        const skin = isStand ? "#ffffff" : "#fed7aa";
+        const pants = isStand ? f.standColor : "#1e293b";
+
+        ctx.lineJoin = "round";
+        ctx.lineCap = "round";
+
+        // 1. Back Leg (Wide JoJo Fighting Stance)
+        ctx.fillStyle = pants;
+        ctx.strokeStyle = ink;
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(-6, -44);
+        ctx.lineTo(-22 - walkSwing, -22 + crouchOffset * 0.4);
+        ctx.lineTo(-26 - walkSwing, -4);
+        ctx.lineTo(-14 - walkSwing, -4);
+        ctx.lineTo(-10 - walkSwing * 0.5, -22);
+        ctx.lineTo(2, -44);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // Back Boot
+        ctx.fillStyle = ink;
+        ctx.fillRect(-28 - walkSwing, -7, 16, 7);
+
+        // 2. Flowing JoJo Trench Coat / Cape Tails (Billowing behind)
+        const capeWave = Math.sin(t * 0.22) * 6 + (Math.abs(p.vx) * 2.5);
+        ctx.fillStyle = primary;
+        ctx.beginPath();
+        ctx.moveTo(-8, -82);
+        ctx.quadraticCurveTo(-24 - capeWave, -50, -32 - capeWave, -16);
+        ctx.lineTo(-12 - capeWave * 0.4, -18);
+        ctx.lineTo(-4, -52);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // 3. Front Leg (Bent Knee Dynamic Pose)
+        ctx.fillStyle = pants;
+        ctx.beginPath();
+        ctx.moveTo(2, -44);
+        ctx.lineTo(18 + walkSwing, -24 + crouchOffset * 0.4);
+        ctx.lineTo(16 + walkSwing, -4);
+        ctx.lineTo(27 + walkSwing, -4);
+        ctx.lineTo(28 + walkSwing, -26);
+        ctx.lineTo(12, -46);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // Front Boot
+        ctx.fillStyle = ink;
+        ctx.fillRect(15 + walkSwing, -7, 16, 7);
+
+        // 4. Muscular Torso & JoJo High-Collar Jacket
+        ctx.fillStyle = primary;
+        ctx.beginPath();
+        ctx.moveTo(-13, -86);
+        ctx.lineTo(14, -86);
+        ctx.lineTo(11, -44);
+        ctx.lineTo(-10, -44);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // Inner Shirt & Gold Belt / Trim
+        ctx.fillStyle = isStand ? "#fef08a" : "#f8fafc";
+        ctx.beginPath();
+        ctx.moveTo(-4, -84);
+        ctx.lineTo(7, -84);
+        ctx.lineTo(5, -48);
+        ctx.lineTo(-3, -48);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = trim;
+        ctx.fillRect(-11, -48, 23, 5);
+        ctx.strokeRect(-11, -48, 23, 5);
+
+        // Shoulder Pauldrons / Armor Plates
+        ctx.fillStyle = trim;
+        ctx.beginPath();
+        ctx.arc(-11, -83, 7, 0, Math.PI * 2);
+        ctx.arc(13, -83, 7, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // 5. Head, Spiky Anime Hair & Glowing Visor
+        ctx.fillStyle = skin;
+        ctx.beginPath();
+        ctx.arc(2, -97, 10, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // Spiky Anime Hair
+        ctx.fillStyle = isStand ? "#ffffff" : "#0f172a";
+        ctx.beginPath();
+        ctx.moveTo(-10, -96);
+        ctx.lineTo(-12, -110);
+        ctx.lineTo(-3, -106);
+        ctx.lineTo(3, -114);
+        ctx.lineTo(10, -106);
+        ctx.lineTo(14, -99);
+        ctx.lineTo(5, -98);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // Glowing Cyberpunk Visor / Stand Eyes
+        ctx.fillStyle = isStand ? "#fef08a" : f.standColor;
+        ctx.fillRect(2, -100, 11, 4);
+
+        // 6. Front & Back Arms (With Multi-Fist ORA/MUDA Barrage on Attack!)
+        if (attacking && (isStand || !p.standOn)) {
+            // Extended Power Punch
+            ctx.fillStyle = primary;
+            ctx.fillRect(10, -82, 38, 11);
+            ctx.strokeRect(10, -82, 38, 11);
+            ctx.fillStyle = skin;
+            ctx.beginPath();
+            ctx.arc(52, -76, 8, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+
+            // Multi-Arm ORA/MUDA Barrage Fists for Heavy / Super!
+            if (p.state === "heavy" || p.state === "super") {
+                for (let b = 0; b < 4; b++) {
+                    const bx = 34 + ((t * 11 + b * 17) % 36);
+                    const by = -94 + b * 13 + Math.sin(t + b) * 4;
+                    ctx.fillStyle = trim;
+                    ctx.globalAlpha = 0.78;
+                    ctx.beginPath();
+                    ctx.arc(bx, by, 7, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.stroke();
+                }
+            }
+        } else {
+            // Guard / Fighting Stance Bent Arms
+            ctx.fillStyle = primary;
+            ctx.beginPath();
+            ctx.moveTo(11, -82);
+            ctx.lineTo(22, -68);
+            ctx.lineTo(28, -80);
+            ctx.lineTo(21, -85);
+            ctx.lineTo(15, -75);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = skin;
+            ctx.beginPath();
+            ctx.arc(26, -82, 6, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+        }
+
+        ctx.restore();
+    }
+
+    function drawPixelFighter(p) {
+        // 0. Dash Afterimages
+        p.afterimages.forEach((img) => {
+            ctx.save();
+            ctx.globalAlpha = img.alpha * 0.35;
+            ctx.fillStyle = p.f.standColor;
+            ctx.fillRect(img.x - 16, img.y - 95, 32, 95);
+            ctx.restore();
+        });
+
+        // 1. Guardian Stand Behind/Attacking Beside User
+        if (p.standOn) {
+            drawArticulatedAnimeFighter(p, true);
+        }
+
+        // 2. Arena Ground Shadow
+        const hScale = Math.max(0.45, 1 - (265 - p.y) / 220);
+        ctx.fillStyle = "rgba(24, 16, 8, 0.5)";
+        ctx.beginPath();
+        ctx.ellipse(p.x, 268, 30 * hScale, 7 * hScale, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // 3. Main Stand User Fighter
+        drawArticulatedAnimeFighter(p, false);
+    }
+
     function drawHUD() {
-        drawCornerPortrait(10, 12, 1, game.p1.f);
-        drawCornerPortrait(628, 12, -1, game.p2.f);
+        drawCornerPortrait(10, 10, 1, game.p1.f);
+        drawCornerPortrait(626, 10, -1, game.p2.f);
 
         ctx.font = "900 11px monospace";
         ctx.fillStyle = "#f97316";
         ctx.textAlign = "left";
-        ctx.fillText("CHALLENGER", 58, 13);
+        ctx.fillText("CHALLENGER", 60, 13);
         ctx.textAlign = "right";
         ctx.fillStyle = "#facc15";
-        ctx.fillText("1 WIN", 622, 13);
+        ctx.fillText("1 WIN", 620, 13);
 
         ctx.fillStyle = "#450a0a";
-        ctx.fillRect(56, 17, 252, 14);
-        ctx.fillRect(372, 17, 252, 14);
+        ctx.fillRect(58, 17, 250, 15);
+        ctx.fillRect(372, 17, 250, 15);
 
-        const p1W = Math.round((game.p1.hp / game.p1.maxHp) * 250);
-        const g1 = ctx.createLinearGradient(57, 0, 307, 0);
+        const p1W = Math.round((game.p1.hp / game.p1.maxHp) * 248);
+        const g1 = ctx.createLinearGradient(59, 0, 307, 0);
         g1.addColorStop(0, "#dc2626");
-        g1.addColorStop(0.4, "#facc15");
+        g1.addColorStop(0.45, "#facc15");
         g1.addColorStop(1, "#4ade80");
         ctx.fillStyle = g1;
-        ctx.fillRect(307 - p1W, 18, p1W, 12);
+        ctx.fillRect(307 - p1W, 18, p1W, 13);
 
-        const p2W = Math.round((game.p2.hp / game.p2.maxHp) * 250);
-        const g2 = ctx.createLinearGradient(373, 0, 623, 0);
+        const p2W = Math.round((game.p2.hp / game.p2.maxHp) * 248);
+        const g2 = ctx.createLinearGradient(373, 0, 621, 0);
         g2.addColorStop(0, "#4ade80");
-        g2.addColorStop(0.6, "#facc15");
+        g2.addColorStop(0.55, "#facc15");
         g2.addColorStop(1, "#dc2626");
         ctx.fillStyle = g2;
-        ctx.fillRect(373, 18, p2W, 12);
+        ctx.fillRect(373, 18, p2W, 13);
 
         ctx.strokeStyle = "#facc15";
         ctx.lineWidth = 2;
-        ctx.strokeRect(56, 17, 252, 14);
-        ctx.strokeRect(372, 17, 252, 14);
+        ctx.strokeRect(58, 17, 250, 15);
+        ctx.strokeRect(372, 17, 250, 15);
 
+        // Ornate Gold-Winged Center Timer Crest
         ctx.fillStyle = "#581c87";
         ctx.beginPath();
-        ctx.moveTo(306, 14);
-        ctx.lineTo(374, 14);
-        ctx.lineTo(364, 38);
-        ctx.lineTo(316, 38);
+        ctx.moveTo(306, 13);
+        ctx.lineTo(374, 13);
+        ctx.lineTo(364, 39);
+        ctx.lineTo(316, 39);
         ctx.closePath();
         ctx.fill();
         ctx.strokeStyle = "#facc15";
@@ -2550,31 +2554,33 @@ chatForm.addEventListener("submit", (e) => {
         ctx.stroke();
 
         ctx.fillStyle = "#facc15";
-        ctx.fillRect(296, 16, 12, 5);
-        ctx.fillRect(300, 23, 9, 4);
-        ctx.fillRect(372, 16, 12, 5);
-        ctx.fillRect(371, 23, 9, 4);
+        ctx.fillRect(294, 15, 14, 5);
+        ctx.fillRect(298, 22, 10, 4);
+        ctx.fillRect(372, 15, 14, 5);
+        ctx.fillRect(372, 22, 10, 4);
 
         ctx.fillStyle = "#38bdf8";
         ctx.font = "900 20px monospace";
         ctx.textAlign = "center";
-        ctx.fillText(String(Math.ceil(game.timer)).padStart(2, "0"), 340, 32);
+        ctx.fillText(String(Math.ceil(game.timer)).padStart(2, "0"), 340, 33);
 
+        // STAND Gauges
         ctx.fillStyle = "#090d16";
-        ctx.fillRect(58, 34, 165, 7);
-        ctx.fillRect(457, 34, 165, 7);
+        ctx.fillRect(60, 35, 165, 7);
+        ctx.fillRect(455, 35, 165, 7);
         ctx.fillStyle = game.p1.standOn ? "#38bdf8" : "#64748b";
-        ctx.fillRect(59, 35, Math.round((game.p1.standGauge / 100) * 163), 5);
+        ctx.fillRect(61, 36, Math.round((game.p1.standGauge / 100) * 163), 5);
         ctx.fillStyle = game.p2.standOn ? "#38bdf8" : "#64748b";
-        ctx.fillRect(621 - Math.round((game.p2.standGauge / 100) * 163), 35, Math.round((game.p2.standGauge / 100) * 163), 5);
+        ctx.fillRect(619 - Math.round((game.p2.standGauge / 100) * 163), 36, Math.round((game.p2.standGauge / 100) * 163), 5);
 
-        ctx.font = "bold 9px monospace";
+        ctx.font = "bold 10px monospace";
         ctx.fillStyle = "#fef08a";
         ctx.textAlign = "left";
-        ctx.fillText(`STAND • ${game.p1.f.name}`, 58, 50);
+        ctx.fillText(`STAND • ${game.p1.f.name}`, 60, 52);
         ctx.textAlign = "right";
-        ctx.fillText(`${game.p2.f.name} • STAND`, 622, 50);
+        ctx.fillText(`${game.p2.f.name} • STAND`, 620, 52);
 
+        // Bottom Numbered Super Gauge Crests ("0" to "3")
         const p1Lv = Math.floor(game.p1.superMeter / 33);
         const p2Lv = Math.floor(game.p2.superMeter / 33);
 
@@ -2612,17 +2618,17 @@ chatForm.addEventListener("submit", (e) => {
         ctx.textAlign = "left";
         if (game.p1.combo >= 2) {
             ctx.fillStyle = "#facc15";
-            ctx.font = "900 18px monospace";
+            ctx.font = "900 19px monospace";
             ctx.fillText(`${game.p1.combo} HITS!`, 18, 86);
         }
     }
 
     function drawStage() {
-        // Subtle Parallax Camera Shift based on midpoint between fighters
         const midX = (game.p1.x + game.p2.x) / 2;
-        const targetCam = (340 - midX) * 0.14;
+        const targetCam = (340 - midX) * 0.16;
         game.camX += (targetCam - game.camX) * 0.15;
 
+        // Golden Sunset Temple Courtyard Sky
         const sky = ctx.createLinearGradient(0, 0, 0, 265);
         sky.addColorStop(0, "#7c3aed");
         sky.addColorStop(0.45, "#f472b6");
@@ -2631,27 +2637,27 @@ chatForm.addEventListener("submit", (e) => {
         ctx.fillStyle = sky;
         ctx.fillRect(0, 0, canvas.width, 266);
 
-        // Drifting Golden Sunset Clouds (Parallax Layer 1)
-        ctx.fillStyle = "rgba(254, 240, 138, 0.25)";
+        // Drifting Golden Clouds
+        ctx.fillStyle = "rgba(254, 240, 138, 0.28)";
         for (let i = 0; i < 4; i++) {
-            const cx = ((i * 190 + game.tick * 0.25 + game.camX * 0.4) % (canvas.width + 120)) - 60;
-            ctx.fillRect(cx, 62 + (i % 2) * 24, 88, 10);
-            ctx.fillRect(cx + 14, 56 + (i % 2) * 24, 54, 8);
+            const cx = ((i * 190 + game.tick * 0.28 + game.camX * 0.4) % (canvas.width + 120)) - 60;
+            ctx.fillRect(cx, 62 + (i % 2) * 24, 92, 10);
+            ctx.fillRect(cx + 16, 56 + (i % 2) * 24, 56, 8);
         }
 
-        // Distant Temple Archway (Parallax Layer 2)
+        // Temple Archway Silhouette
         const archX = 190 + game.camX * 0.6;
-        ctx.fillStyle = "rgba(120, 53, 15, 0.32)";
+        ctx.fillStyle = "rgba(120, 53, 15, 0.34)";
         ctx.fillRect(archX, 75, 300, 190);
         ctx.fillStyle = sky;
         ctx.fillRect(archX + 60, 120, 180, 145);
 
-        // Foreground & Midground Carved Sandstone Pillars (Parallax Layer 3)
+        // Carved Sandstone Columns
         const pillars = [
-            { x: 26, w: 68, color: "#b45309", shade: "#78350f", pMult: 1.1 },
+            { x: 24, w: 68, color: "#b45309", shade: "#78350f", pMult: 1.1 },
             { x: 145, w: 46, color: "#d97706", shade: "#92400e", pMult: 0.8 },
             { x: 485, w: 46, color: "#d97706", shade: "#92400e", pMult: 0.8 },
-            { x: 582, w: 74, color: "#b45309", shade: "#78350f", pMult: 1.1 }
+            { x: 584, w: 74, color: "#b45309", shade: "#78350f", pMult: 1.1 }
         ];
         pillars.forEach((pl) => {
             const px = pl.x + game.camX * pl.pMult;
@@ -2666,15 +2672,7 @@ chatForm.addEventListener("submit", (e) => {
             }
         });
 
-        // Floating Golden Ambient Sparks in the Arena
-        ctx.fillStyle = "rgba(254, 240, 138, 0.5)";
-        for (let i = 0; i < 10; i++) {
-            const mx = (i * 71 + game.tick * 0.4 + game.camX) % canvas.width;
-            const my = 120 + ((i * 43 + Math.sin(game.tick * 0.04 + i) * 20) % 130);
-            ctx.fillRect(mx, my, 2, 2);
-        }
-
-        // Warm Sandstone Courtyard Arena Floor
+        // Sandstone Floor
         const floorGrad = ctx.createLinearGradient(0, 266, 0, 340);
         floorGrad.addColorStop(0, "#d97706");
         floorGrad.addColorStop(1, "#78350f");
@@ -2696,7 +2694,7 @@ chatForm.addEventListener("submit", (e) => {
     }
 
     function drawScanlines() {
-        ctx.fillStyle = "rgba(0, 0, 0, 0.14)";
+        ctx.fillStyle = "rgba(0, 0, 0, 0.12)";
         for (let y = 0; y < canvas.height; y += 4) {
             ctx.fillRect(0, y, canvas.width, 1);
         }
@@ -2720,8 +2718,9 @@ chatForm.addEventListener("submit", (e) => {
             game.projectiles = game.projectiles.filter((pr) => {
                 pr.x += pr.vx;
                 const target = pr.owner === game.p1 ? game.p2 : game.p1;
-                if (Math.abs(pr.x - target.x) < 26 && Math.abs(pr.y - (target.y - 36)) < 36) {
+                if (Math.abs(pr.x - target.x) < 28 && Math.abs(pr.y - (target.y - 45)) < 42) {
                     applyHit(pr.owner, target, pr.dmg, 12, false, false, -2.5);
+                    playArcadeSfx("hit");
                     return false;
                 }
                 return pr.x > 0 && pr.x < canvas.width;
@@ -2750,11 +2749,14 @@ chatForm.addEventListener("submit", (e) => {
             const py = Math.round(pr.y);
             ctx.fillStyle = pr.color;
             ctx.shadowColor = pr.color;
-            ctx.shadowBlur = 10;
-            ctx.fillRect(px - pr.r, py - pr.r + 3, pr.r * 2, pr.r * 2 - 6);
-            ctx.fillRect(px - pr.r + 3, py - pr.r, pr.r * 2 - 6, pr.r * 2);
+            ctx.shadowBlur = 12;
+            ctx.beginPath();
+            ctx.arc(px, py, pr.r, 0, Math.PI * 2);
+            ctx.fill();
             ctx.fillStyle = "#ffffff";
-            ctx.fillRect(px - 3, py - 3, 6, 6);
+            ctx.beginPath();
+            ctx.arc(px, py, pr.r * 0.45, 0, Math.PI * 2);
+            ctx.fill();
             ctx.shadowBlur = 0;
         });
 
