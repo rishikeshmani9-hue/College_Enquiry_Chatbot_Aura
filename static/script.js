@@ -2128,18 +2128,18 @@ chatForm.addEventListener("submit", (e) => {
         } else if (!isHuman && (p.state === "idle" || p.state === "walk")) {
             const dist = Math.abs(opp.x - p.x);
             p.crouching = false;
-            if (p.superMeter >= 100 && dist < 170 && Math.random() < 0.045) {
+            if (p.superMeter >= 100 && dist < 170 && Math.random() < 0.028) {
                 triggerMove(p, "super");
-            } else if (!p.standOn && p.standGauge > 60 && Math.random() < 0.03) {
+            } else if (!p.standOn && p.standGauge > 60 && Math.random() < 0.028) {
                 triggerMove(p, "stand");
-            } else if (dist > 220 && Math.random() < 0.04) {
+            } else if (dist > 220 && Math.random() < 0.028) {
                 triggerDash(p, p.facing);
             } else if (dist > 175) {
                 p.vx += (p.facing * (p.f.speed * 0.9) - p.vx) * 0.25;
-                if (Math.random() < 0.03) triggerMove(p, "special");
+                if (Math.random() < 0.028) triggerMove(p, "special");
             } else if (dist > 85) {
                 p.vx += (p.facing * (p.f.speed * 0.72) - p.vx) * 0.25;
-                if (Math.random() < 0.045) triggerMove(p, "heavy");
+                if (Math.random() < 0.028) triggerMove(p, "heavy");
             } else {
                 p.vx *= 0.65;
                 const r = Math.random();
@@ -2833,16 +2833,16 @@ chatForm.addEventListener("submit", (e) => {
         } else if (!isHuman && (p.state === "idle" || p.state === "walk")) {
             const dist = Math.abs(opp.x - p.x);
             p.crouching = false;
-            if (p.superMeter >= 100 && dist < 150 && Math.random() < 0.025) {
+            if (p.superMeter >= 100 && dist < 150 && Math.random() < 0.028) {
                 triggerMove(p, "super");
-            } else if (!p.standOn && p.standGauge > 60 && Math.random() < 0.03) {
+            } else if (!p.standOn && p.standGauge > 60 && Math.random() < 0.028) {
                 triggerMove(p, "stand");
             } else if (dist > 180) {
                 p.vx = p.facing * (p.f.speed * 0.85);
-                if (Math.random() < 0.025) triggerMove(p, "special");
+                if (Math.random() < 0.028) triggerMove(p, "special");
             } else if (dist > 85) {
                 p.vx = p.facing * (p.f.speed * 0.65);
-                if (Math.random() < 0.04) triggerMove(p, "heavy");
+                if (Math.random() < 0.028) triggerMove(p, "heavy");
             } else {
                 p.vx *= 0.6;
                 const r = Math.random();
@@ -3091,9 +3091,8 @@ chatForm.addEventListener("submit", (e) => {
     }
 
     function drawHUD() {
-        drawCornerPortrait(10, 10, 1, game.p1.f);
-        drawCornerPortrait(626, 10, -1, game.p2.f);
-
+        drawCornerPortrait(10, 10, 1, null);
+        drawCornerPortrait(624, 10, -1, null);
         ctx.font = "900 11px monospace";
         ctx.fillStyle = "#f97316";
         ctx.textAlign = "left";
@@ -3211,50 +3210,72 @@ chatForm.addEventListener("submit", (e) => {
     }
 
     function drawStage() {
+        const midX = (game.p1.x + game.p2.x) / 2;
+        const camX = (340 - midX) * 0.14;
+
         const sky = ctx.createLinearGradient(0, 0, 0, 265);
-        sky.addColorStop(0, "#7c3aed");
-        sky.addColorStop(0.45, "#f472b6");
-        sky.addColorStop(0.85, "#fdba74");
+        sky.addColorStop(0, "#6d28d9");
+        sky.addColorStop(0.45, "#ec4899");
+        sky.addColorStop(0.85, "#fb923c");
         sky.addColorStop(1, "#fef08a");
         ctx.fillStyle = sky;
         ctx.fillRect(0, 0, canvas.width, 266);
 
-        // Render extracted PS1 stage texture if loaded, layered over sunset sky
-        const stBg = CPS3_ASSETS.stage_bg;
-        if (stBg && stBg.complete && stBg.naturalWidth > 0) {
-            ctx.save();
-            ctx.globalAlpha = 0.45;
-            ctx.drawImage(stBg, 0, 40, canvas.width, 226);
-            ctx.restore();
+        // Drifting Sunset Clouds
+        ctx.fillStyle = "rgba(254, 240, 138, 0.28)";
+        for (let i = 0; i < 4; i++) {
+            const cx = ((i * 195 + game.tick * 0.25 + camX * 0.4) % (canvas.width + 120)) - 60;
+            ctx.fillRect(cx, 66 + (i % 2) * 22, 95, 10);
+            ctx.fillRect(cx + 18, 59 + (i % 2) * 22, 55, 7);
         }
 
-        // Carved Sandstone Columns
+        // Midground Temple Archway
+        const archX = 185 + camX * 0.55;
+        ctx.fillStyle = "rgba(120, 53, 15, 0.34)";
+        ctx.fillRect(archX, 74, 310, 192);
+        ctx.fillStyle = sky;
+        ctx.fillRect(archX + 65, 118, 180, 148);
+
+        // Carved Sandstone Columns with Capitals & Base Pedestals
         [
-            { x: 24, w: 68, color: "#b45309", shade: "#78350f" },
-            { x: 145, w: 46, color: "#d97706", shade: "#92400e" },
-            { x: 485, w: 46, color: "#d97706", shade: "#92400e" },
-            { x: 584, w: 74, color: "#b45309", shade: "#78350f" }
+            { x: 24, w: 68, color: "#b45309", shade: "#78350f", m: 1.0 },
+            { x: 145, w: 46, color: "#d97706", shade: "#92400e", m: 0.7 },
+            { x: 485, w: 46, color: "#d97706", shade: "#92400e", m: 0.7 },
+            { x: 584, w: 74, color: "#b45309", shade: "#78350f", m: 1.0 }
         ].forEach((pl) => {
+            const px = pl.x + camX * pl.m;
             ctx.fillStyle = pl.color;
-            ctx.fillRect(pl.x, 45, pl.w, 221);
+            ctx.fillRect(px, 46, pl.w, 220);
             ctx.fillStyle = pl.shade;
-            ctx.fillRect(pl.x + pl.w - 14, 45, 14, 221);
+            ctx.fillRect(px + pl.w - 14, 46, 14, 220);
+            ctx.fillStyle = "#f59e0b";
+            ctx.fillRect(px - 5, 46, pl.w + 10, 12);
+            ctx.fillRect(px - 6, 252, pl.w + 12, 14);
+            ctx.fillStyle = "rgba(254, 240, 138, 0.32)";
+            for (let y = 76; y < 238; y += 36) {
+                ctx.fillRect(px + 8, y, pl.w - 24, 3);
+                ctx.fillRect(px + 12, y + 7, pl.w - 32, 2);
+            }
         });
 
-        // Sandstone Floor
+        // Perspective Sandstone Courtyard Floor
         const floorGrad = ctx.createLinearGradient(0, 266, 0, 340);
         floorGrad.addColorStop(0, "#d97706");
         floorGrad.addColorStop(1, "#78350f");
         ctx.fillStyle = floorGrad;
         ctx.fillRect(0, 266, canvas.width, 74);
 
-        ctx.strokeStyle = "rgba(69, 26, 3, 0.55)";
+        ctx.strokeStyle = "rgba(69, 26, 3, 0.58)";
         ctx.lineWidth = 2;
         ctx.beginPath();
         ctx.moveTo(0, 266);
         ctx.lineTo(canvas.width, 266);
         ctx.moveTo(0, 294);
         ctx.lineTo(canvas.width, 294);
+        for (let i = -2; i <= 9; i++) {
+            ctx.moveTo(i * 95 + 40 + camX, 266);
+            ctx.lineTo(i * 135 - 20 + camX * 1.3, 340);
+        }
         ctx.stroke();
     }
 
