@@ -1172,31 +1172,115 @@ chatForm.addEventListener("submit", (e) => {
         });
     }
 
+    // Baymax-inspired calm, polite companion voice synthesizer
+    let baymaxAudioCtx = null;
+
+    function playBaymaxChime() {
+        try {
+            if (!baymaxAudioCtx) baymaxAudioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            if (baymaxAudioCtx.state === "suspended") baymaxAudioCtx.resume();
+            const now = baymaxAudioCtx.currentTime;
+            // Gentle, warm Baymax-style soft harmonic chime
+            [392.0, 493.88, 587.33].forEach((freq, idx) => {
+                const osc = baymaxAudioCtx.createOscillator();
+                const gain = baymaxAudioCtx.createGain();
+                osc.type = "sine";
+                osc.connect(gain);
+                gain.connect(baymaxAudioCtx.destination);
+                osc.frequency.setValueAtTime(freq, now + idx * 0.09);
+                gain.gain.setValueAtTime(0.001, now + idx * 0.09);
+                gain.gain.exponentialRampToValueAtTime(0.07, now + idx * 0.09 + 0.04);
+                gain.gain.exponentialRampToValueAtTime(0.0008, now + idx * 0.09 + 0.28);
+                osc.start(now + idx * 0.09);
+                osc.stop(now + idx * 0.09 + 0.30);
+            });
+        } catch (_) {}
+    }
+
+    function pickBaymaxVoice(isMalayalam) {
+        const voices = window.speechSynthesis.getVoices() || [];
+        if (isMalayalam) {
+            return voices.find(v => v.lang && v.lang.toLowerCase().includes("ml")) || null;
+        }
+        // Prefer calm, clear male/neutral voices closest to Baymax's soothing tone
+        const preferredNames = [
+            "Google UK English Male",
+            "Microsoft Guy",
+            "Microsoft Ryan",
+            "Daniel",
+            "Alex",
+            "Fred",
+            "Google US English"
+        ];
+        for (const name of preferredNames) {
+            const match = voices.find(v => v.name && v.name.includes(name));
+            if (match) return match;
+        }
+        return voices.find(v => v.lang && v.lang.toLowerCase().startsWith("en") && /male|uk|us/i.test(v.name))
+            || voices.find(v => v.lang && v.lang.toLowerCase().startsWith("en"))
+            || null;
+    }
+
+    function speakAsBaymax(rawText) {
+        if (!("speechSynthesis" in window)) return;
+        const clean = (rawText || "")
+            .replace(/[*#•🔄🎓♟️🎲🎙️🔊🔇🏆⚠️💡]/g, " ")
+            .replace(/KKMMPTC/g, "K K M M P T C")
+            .replace(/IHRD/g, "I H R D")
+            .replace(/SBTE/g, "S B T E")
+            .replace(/AICTE/g, "A I C T E")
+            .replace(/SGPA/g, "S G P A")
+            .replace(/CGPA/g, "C G P A")
+            .replace(/\s+/g, " ")
+            .trim();
+        if (!clean) return;
+
+        window.speechSynthesis.cancel();
+        const isMalayalam = /[\u0D00-\u0D7F]/.test(clean);
+        const voice = pickBaymaxVoice(isMalayalam);
+
+        // Split into calm, measured sentences so Baymax pauses naturally between thoughts
+        const sentences = clean.slice(0, 520).match(/[^.!?]+[.!?]*/g) || [clean.slice(0, 520)];
+        sentences.forEach((sentence, index) => {
+            const part = sentence.trim();
+            if (!part) return;
+            const utter = new SpeechSynthesisUtterance(part);
+            if (voice) utter.voice = voice;
+            utter.lang = isMalayalam ? "ml-IN" : "en-US";
+            // Baymax signature settings: slightly lower pitch, deliberate calm rate
+            utter.pitch = isMalayalam ? 0.94 : 0.85;
+            utter.rate = isMalayalam ? 0.92 : 0.86;
+            utter.volume = 1.0;
+            if (index === 0) playBaymaxChime();
+            window.speechSynthesis.speak(utter);
+        });
+    }
+
+    if ("speechSynthesis" in window) {
+        window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
+    }
+
     if (ttsBtn) {
         ttsBtn.addEventListener("click", () => {
             ttsEnabled = !ttsEnabled;
-            ttsBtn.textContent = ttsEnabled ? "🔊 Voice On" : "🔇 Voice Off";
+            ttsBtn.textContent = ttsEnabled ? "🔊 Baymax On" : "🔇 Voice Off";
             ttsBtn.classList.toggle("active", ttsEnabled);
-            if (!ttsEnabled && "speechSynthesis" in window) {
+            if (ttsEnabled) {
+                speakAsBaymax("Hello. I am AURA, your personal K K M M P T C campus companion. How may I assist you today?");
+            } else if ("speechSynthesis" in window) {
                 window.speechSynthesis.cancel();
             }
         });
     }
 
-    // Speak new bot responses aloud when Voice On is enabled
+    // Speak new bot responses aloud in Baymax's calm companion voice
     if (chatBox && "speechSynthesis" in window) {
         const speakObserver = new MutationObserver((mutations) => {
             if (!ttsEnabled) return;
             for (const m of mutations) {
                 m.addedNodes.forEach((node) => {
                     if (node.nodeType === 1 && node.classList && node.classList.contains("bot-message")) {
-                        const text = (node.innerText || "").replace(/[*#•]/g, "").trim();
-                        if (!text) return;
-                        window.speechSynthesis.cancel();
-                        const utter = new SpeechSynthesisUtterance(text.slice(0, 450));
-                        utter.lang = /[\u0D00-\u0D7F]/.test(text) ? "ml-IN" : "en-IN";
-                        utter.rate = 1.02;
-                        window.speechSynthesis.speak(utter);
+                        speakAsBaymax(node.innerText || "");
                     }
                 });
             }
