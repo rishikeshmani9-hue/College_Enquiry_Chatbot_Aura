@@ -2128,7 +2128,7 @@ chatForm.addEventListener("submit", (e) => {
         } else if (!isHuman && (p.state === "idle" || p.state === "walk")) {
             const dist = Math.abs(opp.x - p.x);
             p.crouching = false;
-            if (p.superMeter >= 100 && dist < 170 && Math.random() < 0.09) {
+            if (p.superMeter >= 100 && dist < 170 && Math.random() < 0.045) {
                 triggerMove(p, "super");
             } else if (!p.standOn && p.standGauge > 60 && Math.random() < 0.03) {
                 triggerMove(p, "stand");
@@ -2846,16 +2846,8 @@ chatForm.addEventListener("submit", (e) => {
     }
 
     // ========================================================================
-    // CAPCOM CPS-3 ARTICULATED ANIME ENGINE + EXTRACTED PS1 DISC ASSETS
+    // CAPCOM CPS-3 CEL-SHADED ANIME FIGHTER ENGINE & ARCADE SFX
     // ========================================================================
-    const CPS3_ASSETS = {};
-    ["kao_00", "kao_01", "kao_02", "kao_03", "kao_0a", "kao_10", "hitmark_0", "stage_bg"].forEach((k) => {
-        const img = new Image();
-        img.src = `/static/kk_assets/${k}.png`;
-        img.onload = () => { CPS3_ASSETS[k] = img; };
-    });
-    const KAO_LOOKUP = { CYBER: "kao_00", VOLT: "kao_0a", ROBO: "kao_03", WAVE: "kao_01", BIO: "kao_02", AURA: "kao_10" };
-
     const sfxCtx = (window.AudioContext || window.webkitAudioContext) ? new (window.AudioContext || window.webkitAudioContext)() : null;
     function playSfx(kind) {
         if (!sfxCtx) return;
@@ -2865,172 +2857,291 @@ chatForm.addEventListener("submit", (e) => {
         const g = sfxCtx.createGain();
         o.connect(g);
         g.connect(sfxCtx.destination);
-        o.type = kind === "super" ? "sawtooth" : "square";
-        o.frequency.setValueAtTime(kind === "super" ? 210 : 150, t);
-        o.frequency.exponentialRampToValueAtTime(kind === "super" ? 820 : 35, t + (kind === "super" ? 0.4 : 0.16));
-        g.gain.setValueAtTime(0.28, t);
-        g.gain.exponentialRampToValueAtTime(0.01, t + (kind === "super" ? 0.4 : 0.16));
-        o.start(t);
-        o.stop(t + (kind === "super" ? 0.4 : 0.16));
+        if (kind === "super") {
+            o.type = "sawtooth";
+            o.frequency.setValueAtTime(190, t);
+            o.frequency.exponentialRampToValueAtTime(860, t + 0.42);
+            g.gain.setValueAtTime(0.3, t);
+            g.gain.exponentialRampToValueAtTime(0.01, t + 0.42);
+            o.start(t);
+            o.stop(t + 0.42);
+        } else if (kind === "heavy") {
+            o.type = "square";
+            o.frequency.setValueAtTime(135, t);
+            o.frequency.exponentialRampToValueAtTime(32, t + 0.22);
+            g.gain.setValueAtTime(0.32, t);
+            g.gain.exponentialRampToValueAtTime(0.01, t + 0.22);
+            o.start(t);
+            o.stop(t + 0.22);
+        } else {
+            o.type = "triangle";
+            o.frequency.setValueAtTime(210, t);
+            o.frequency.exponentialRampToValueAtTime(55, t + 0.13);
+            g.gain.setValueAtTime(0.24, t);
+            g.gain.exponentialRampToValueAtTime(0.01, t + 0.13);
+            o.start(t);
+            o.stop(t + 0.13);
+        }
+    }
+
+    function shadeHex(hex, amt) {
+        let c = hex.replace("#", "");
+        if (c.length === 3) c = c.split("").map(x => x + x).join("");
+        const num = parseInt(c, 16);
+        const r = Math.min(255, Math.max(0, (num >> 16) + amt));
+        const g = Math.min(255, Math.max(0, ((num >> 8) & 0xFF) + amt));
+        const b = Math.min(255, Math.max(0, (num & 0xFF) + amt));
+        return `rgb(${r},${g},${b})`;
     }
 
     function drawCornerPortrait(x, y, facing, f) {
         ctx.save();
-        ctx.fillStyle = "#090d16";
-        ctx.fillRect(x, y, 44, 44);
+        const bgGrad = ctx.createLinearGradient(x, y, x, y + 46);
+        bgGrad.addColorStop(0, "#1e1b4b");
+        bgGrad.addColorStop(1, shadeHex(f.coatColor, -65));
+        ctx.fillStyle = bgGrad;
+        ctx.fillRect(x, y, 46, 46);
+
         ctx.strokeStyle = "#facc15";
         ctx.lineWidth = 2.5;
-        ctx.strokeRect(x, y, 44, 44);
-        ctx.strokeStyle = "#7e22ce";
-        ctx.strokeRect(x - 2, y - 2, 48, 48);
+        ctx.strokeRect(x, y, 46, 46);
+        ctx.strokeStyle = "#9333ea";
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(x - 2, y - 2, 50, 50);
 
-        const im = CPS3_ASSETS[KAO_LOOKUP[f.id]];
-        if (im && im.complete && im.naturalWidth > 0) {
-            if (facing === -1) {
-                ctx.translate(x + 42, y + 2);
-                ctx.scale(-1, 1);
-                ctx.drawImage(im, 0, 0, Math.min(96, im.naturalWidth), Math.min(96, im.naturalHeight), 0, 0, 40, 40);
-            } else {
-                ctx.drawImage(im, 0, 0, Math.min(96, im.naturalWidth), Math.min(96, im.naturalHeight), x + 2, y + 2, 40, 40);
-            }
-        } else {
-            ctx.fillStyle = f.coatColor;
-            ctx.fillRect(x + 4, y + 6, 36, 34);
-            ctx.fillStyle = "#fed7aa";
-            ctx.beginPath();
-            ctx.arc(x + 22, y + 22, 11, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.fillStyle = f.standColor;
-            ctx.fillRect(x + 12, y + 18, 20, 5);
-        }
+        ctx.beginPath();
+        ctx.rect(x + 2, y + 2, 42, 42);
+        ctx.clip();
+
+        ctx.translate(x + 23, y + 26);
+        ctx.scale(facing, 1);
+
+        // High-Collar Jacket & Rim Light
+        ctx.fillStyle = f.coatColor;
+        ctx.strokeStyle = "#090d16";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(-20, 20);
+        ctx.lineTo(-16, 4);
+        ctx.lineTo(-7, 10);
+        ctx.lineTo(7, 10);
+        ctx.lineTo(15, 3);
+        ctx.lineTo(20, 20);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // Gold Collar Trim
+        ctx.fillStyle = f.userColor;
+        ctx.fillRect(-13, 6, 6, 12);
+        ctx.fillRect(7, 6, 6, 12);
+
+        // Neck & Jawline
+        ctx.fillStyle = "#fdba74";
+        ctx.fillRect(-5, 2, 10, 10);
+        ctx.fillStyle = "#fed7aa";
+        ctx.beginPath();
+        ctx.moveTo(-10, -12);
+        ctx.lineTo(10, -12);
+        ctx.lineTo(11, 2);
+        ctx.lineTo(3, 10);
+        ctx.lineTo(-8, 4);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // Spiky JoJo Anime Hair
+        ctx.fillStyle = "#0f172a";
+        ctx.beginPath();
+        ctx.moveTo(-14, -3);
+        ctx.lineTo(-14, -18);
+        ctx.lineTo(-5, -15);
+        ctx.lineTo(1, -22);
+        ctx.lineTo(8, -16);
+        ctx.lineTo(15, -19);
+        ctx.lineTo(13, -7);
+        ctx.lineTo(3, -8);
+        ctx.lineTo(-6, -3);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // Glowing Cyberpunk Visor / Stand Eyes
+        ctx.fillStyle = f.standColor;
+        ctx.shadowColor = f.standColor;
+        ctx.shadowBlur = 8;
+        ctx.fillRect(-2, -5, 13, 4.5);
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(2, -4, 7, 2);
+        ctx.shadowBlur = 0;
+
         ctx.restore();
     }
 
     function drawAnimeBody(p, isStand) {
         const f = p.f;
         const t = game.tick;
-        const bob = (p.state === "idle" && p.grounded) ? Math.sin(t * 0.15) * 3 : 0;
-        const stride = (p.state === "walk" || p.dashTimer > 0) ? Math.sin(t * 0.36) * 15 : 0;
+        const bob = (p.state === "idle" && p.grounded) ? Math.sin(t * 0.14) * 2.5 : 0;
+        const stride = (p.state === "walk" || p.dashTimer > 0) ? Math.sin(t * 0.36) * 14 : 0;
         const attacking = (p.state === "light" || p.state === "heavy" || p.state === "super");
         const crouchY = p.crouching ? 24 : 0;
         const sc = isStand ? 1.18 : 1.0;
 
         ctx.save();
-        ctx.translate(isStand ? (p.standX || p.x - p.facing * 34) : p.x, (isStand ? (p.standY || p.y - 14) : p.y) + bob + crouchY);
+        ctx.translate(isStand ? (p.standX || p.x - p.facing * 36) : p.x, (isStand ? (p.standY || p.y - 16) : p.y) + bob + crouchY);
         ctx.scale(p.facing * sc, sc);
 
         if (isStand) {
-            ctx.globalAlpha = 0.85;
+            ctx.globalAlpha = 0.86;
             ctx.shadowColor = f.standColor;
-            ctx.shadowBlur = 18;
+            ctx.shadowBlur = 20;
         } else if (p.flash > 0 && p.flash % 2 === 0) {
-            ctx.filter = "brightness(2.5)";
+            ctx.filter = "brightness(2.6)";
         }
 
         const ink = "#090d16";
         const mainCol = isStand ? f.standColor : f.coatColor;
+        const darkCol = shadeHex(mainCol, -48);
+        const lightCol = shadeHex(mainCol, 38);
         const trimCol = isStand ? "#fef08a" : f.userColor;
         const skinCol = isStand ? "#ffffff" : "#fed7aa";
-        const legCol = isStand ? f.standColor : "#1e293b";
+        const legCol = isStand ? darkCol : "#1e293b";
 
-        ctx.lineWidth = 2.6;
+        ctx.lineWidth = 2.4;
         ctx.strokeStyle = ink;
         ctx.lineJoin = "round";
 
-        // Back Leg
+        // 1. Back Leg & Combat Boot
         ctx.fillStyle = legCol;
         ctx.beginPath();
-        ctx.moveTo(-6, -46);
-        ctx.lineTo(-24 - stride, -22 + crouchY * 0.4);
-        ctx.lineTo(-28 - stride, -4);
-        ctx.lineTo(-14 - stride, -4);
-        ctx.lineTo(-9 - stride * 0.5, -22);
-        ctx.lineTo(3, -46);
+        ctx.moveTo(-6, -48);
+        ctx.lineTo(-22 - stride, -24 + crouchY * 0.4);
+        ctx.lineTo(-26 - stride, -6);
+        ctx.lineTo(-14 - stride, -6);
+        ctx.lineTo(-9 - stride * 0.5, -24);
+        ctx.lineTo(3, -48);
         ctx.closePath();
         ctx.fill();
         ctx.stroke();
 
-        // Flowing Trench Coat / Cape
-        const wave = Math.sin(t * 0.24) * 7 + Math.abs(p.vx) * 2.5;
-        ctx.fillStyle = mainCol;
+        ctx.fillStyle = "#0f172a";
+        ctx.fillRect(-28 - stride, -8, 16, 8);
+        ctx.strokeRect(-28 - stride, -8, 16, 8);
+
+        // 2. Billowing Trench Coat Tails (Two-tone Cel Shaded)
+        const wave = Math.sin(t * 0.22) * 6 + Math.abs(p.vx) * 2.2;
+        ctx.fillStyle = darkCol;
         ctx.beginPath();
-        ctx.moveTo(-9, -86);
-        ctx.quadraticCurveTo(-26 - wave, -52, -35 - wave, -16);
-        ctx.lineTo(-13 - wave * 0.4, -18);
-        ctx.lineTo(-4, -52);
+        ctx.moveTo(-8, -88);
+        ctx.quadraticCurveTo(-24 - wave, -52, -33 - wave, -16);
+        ctx.lineTo(-11 - wave * 0.4, -18);
+        ctx.lineTo(-3, -52);
         ctx.closePath();
         ctx.fill();
         ctx.stroke();
 
-        // Front Leg
-        ctx.fillStyle = legCol;
+        // 3. Front Leg (Bent Knee JoJo Stance) & Boot
+        ctx.fillStyle = isStand ? mainCol : "#334155";
         ctx.beginPath();
-        ctx.moveTo(2, -46);
-        ctx.lineTo(20 + stride, -24 + crouchY * 0.4);
-        ctx.lineTo(17 + stride, -4);
-        ctx.lineTo(30 + stride, -4);
-        ctx.lineTo(30 + stride, -26);
+        ctx.moveTo(2, -48);
+        ctx.lineTo(19 + stride, -25 + crouchY * 0.4);
+        ctx.lineTo(16 + stride, -6);
+        ctx.lineTo(28 + stride, -6);
+        ctx.lineTo(29 + stride, -27);
         ctx.lineTo(13, -48);
         ctx.closePath();
         ctx.fill();
         ctx.stroke();
 
-        // Torso & High Collar
+        ctx.fillStyle = "#0f172a";
+        ctx.fillRect(15 + stride, -8, 16, 8);
+        ctx.strokeRect(15 + stride, -8, 16, 8);
+
+        // 4. Muscular V-Taper Torso + Cel-Shaded Highlight
         ctx.fillStyle = mainCol;
         ctx.beginPath();
-        ctx.moveTo(-14, -90);
-        ctx.lineTo(15, -90);
-        ctx.lineTo(12, -46);
-        ctx.lineTo(-11, -46);
+        ctx.moveTo(-15, -92);
+        ctx.lineTo(16, -92);
+        ctx.lineTo(12, -48);
+        ctx.lineTo(-11, -48);
         ctx.closePath();
         ctx.fill();
         ctx.stroke();
 
-        // Gold Belt & Chest Trim
-        ctx.fillStyle = trimCol;
-        ctx.fillRect(-12, -50, 25, 6);
-        ctx.strokeRect(-12, -50, 25, 6);
+        ctx.fillStyle = lightCol;
+        ctx.beginPath();
+        ctx.moveTo(4, -90);
+        ctx.lineTo(14, -90);
+        ctx.lineTo(10, -50);
+        ctx.lineTo(4, -50);
+        ctx.closePath();
+        ctx.fill();
 
-        // Head & Anime Hair
+        // Inner Muscle Shirt / Stand Core
+        ctx.fillStyle = isStand ? "#fef08a" : "#f8fafc";
+        ctx.beginPath();
+        ctx.moveTo(-3, -90);
+        ctx.lineTo(6, -90);
+        ctx.lineTo(4, -52);
+        ctx.lineTo(-2, -52);
+        ctx.closePath();
+        ctx.fill();
+
+        // Gold Belt & Buckle
+        ctx.fillStyle = trimCol;
+        ctx.fillRect(-12, -52, 25, 6);
+        ctx.strokeRect(-12, -52, 25, 6);
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(-2, -51, 6, 4);
+
+        // Shoulder Pauldrons
+        ctx.fillStyle = trimCol;
+        ctx.beginPath();
+        ctx.arc(-13, -89, 7, 0, Math.PI * 2);
+        ctx.arc(15, -89, 7, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // 5. Head, Jaw, Spiky Anime Hair & Glowing Visor
         ctx.fillStyle = skinCol;
         ctx.beginPath();
-        ctx.arc(2, -101, 10.5, 0, Math.PI * 2);
+        ctx.arc(2, -103, 10.5, 0, Math.PI * 2);
         ctx.fill();
         ctx.stroke();
 
         ctx.fillStyle = isStand ? "#ffffff" : "#0f172a";
         ctx.beginPath();
-        ctx.moveTo(-11, -100);
-        ctx.lineTo(-13, -115);
-        ctx.lineTo(-3, -110);
-        ctx.lineTo(4, -119);
-        ctx.lineTo(11, -110);
-        ctx.lineTo(15, -102);
+        ctx.moveTo(-11, -102);
+        ctx.lineTo(-13, -117);
+        ctx.lineTo(-3, -112);
+        ctx.lineTo(4, -121);
+        ctx.lineTo(11, -112);
+        ctx.lineTo(15, -104);
+        ctx.lineTo(4, -103);
         ctx.closePath();
         ctx.fill();
         ctx.stroke();
 
-        // Visor / Stand Eyes
         ctx.fillStyle = isStand ? "#fef08a" : f.standColor;
-        ctx.fillRect(2, -104, 12, 4.5);
+        ctx.fillRect(2, -106, 12, 4.5);
 
-        // Arms & Multi-Fist ORA/MUDA Barrage
+        // 6. Articulated Arms & Multi-Fist ORA/MUDA Barrage
         if (attacking && (isStand || !p.standOn)) {
             ctx.fillStyle = mainCol;
-            ctx.fillRect(10, -86, 42, 12);
-            ctx.strokeRect(10, -86, 42, 12);
+            ctx.fillRect(11, -88, 42, 11);
+            ctx.strokeRect(11, -88, 42, 11);
             ctx.fillStyle = skinCol;
             ctx.beginPath();
-            ctx.arc(56, -80, 9, 0, Math.PI * 2);
+            ctx.arc(56, -82, 8.5, 0, Math.PI * 2);
             ctx.fill();
             ctx.stroke();
 
             if (p.state === "heavy" || p.state === "super") {
                 for (let b = 0; b < 5; b++) {
-                    const bx = 36 + ((t * 12 + b * 19) % 42);
-                    const by = -98 + b * 13 + Math.sin(t + b) * 5;
+                    const bx = 36 + ((t * 13 + b * 19) % 44);
+                    const by = -100 + b * 13 + Math.sin(t + b) * 5;
                     ctx.fillStyle = trimCol;
-                    ctx.globalAlpha = 0.8;
+                    ctx.globalAlpha = 0.85;
                     ctx.beginPath();
                     ctx.arc(bx, by, 7.5, 0, Math.PI * 2);
                     ctx.fill();
@@ -3040,11 +3151,17 @@ chatForm.addEventListener("submit", (e) => {
         } else {
             ctx.fillStyle = mainCol;
             ctx.beginPath();
-            ctx.moveTo(11, -86);
-            ctx.lineTo(24, -70);
-            ctx.lineTo(30, -83);
-            ctx.lineTo(22, -88);
+            ctx.moveTo(12, -88);
+            ctx.lineTo(24, -72);
+            ctx.lineTo(31, -85);
+            ctx.lineTo(23, -90);
             ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = skinCol;
+            ctx.beginPath();
+            ctx.arc(28, -87, 6, 0, Math.PI * 2);
             ctx.fill();
             ctx.stroke();
         }
@@ -3057,44 +3174,44 @@ chatForm.addEventListener("submit", (e) => {
                 ctx.save();
                 ctx.globalAlpha = img.alpha * 0.35;
                 ctx.fillStyle = p.f.standColor;
-                ctx.fillRect(img.x - 16, img.y - 100, 32, 100);
+                ctx.fillRect(img.x - 16, img.y - 102, 32, 102);
                 ctx.restore();
             });
         }
         if (p.standOn) drawAnimeBody(p, true);
-        ctx.fillStyle = "rgba(24, 16, 8, 0.5)";
+        ctx.fillStyle = "rgba(24, 16, 8, 0.55)";
         ctx.beginPath();
-        ctx.ellipse(p.x, 268, 30, 7, 0, 0, Math.PI * 2);
+        ctx.ellipse(p.x, 268, 32, 7, 0, 0, Math.PI * 2);
         ctx.fill();
         drawAnimeBody(p, false);
     }
 
     function drawHUD() {
         drawCornerPortrait(10, 10, 1, game.p1.f);
-        drawCornerPortrait(626, 10, -1, game.p2.f);
+        drawCornerPortrait(624, 10, -1, game.p2.f);
 
         ctx.font = "900 11px monospace";
         ctx.fillStyle = "#f97316";
         ctx.textAlign = "left";
-        ctx.fillText("CHALLENGER", 60, 13);
+        ctx.fillText("CHALLENGER", 62, 13);
         ctx.textAlign = "right";
         ctx.fillStyle = "#facc15";
-        ctx.fillText("1 WIN", 620, 13);
+        ctx.fillText("1 WIN", 618, 13);
 
         ctx.fillStyle = "#450a0a";
-        ctx.fillRect(58, 17, 250, 15);
-        ctx.fillRect(372, 17, 250, 15);
+        ctx.fillRect(60, 17, 248, 15);
+        ctx.fillRect(372, 17, 248, 15);
 
-        const p1W = Math.round((game.p1.hp / game.p1.maxHp) * 248);
-        const g1 = ctx.createLinearGradient(59, 0, 307, 0);
+        const p1W = Math.round((game.p1.hp / game.p1.maxHp) * 246);
+        const g1 = ctx.createLinearGradient(61, 0, 307, 0);
         g1.addColorStop(0, "#dc2626");
         g1.addColorStop(0.45, "#facc15");
         g1.addColorStop(1, "#4ade80");
         ctx.fillStyle = g1;
         ctx.fillRect(307 - p1W, 18, p1W, 13);
 
-        const p2W = Math.round((game.p2.hp / game.p2.maxHp) * 248);
-        const g2 = ctx.createLinearGradient(373, 0, 621, 0);
+        const p2W = Math.round((game.p2.hp / game.p2.maxHp) * 246);
+        const g2 = ctx.createLinearGradient(373, 0, 619, 0);
         g2.addColorStop(0, "#4ade80");
         g2.addColorStop(0.55, "#facc15");
         g2.addColorStop(1, "#dc2626");
@@ -3103,8 +3220,8 @@ chatForm.addEventListener("submit", (e) => {
 
         ctx.strokeStyle = "#facc15";
         ctx.lineWidth = 2;
-        ctx.strokeRect(58, 17, 250, 15);
-        ctx.strokeRect(372, 17, 250, 15);
+        ctx.strokeRect(60, 17, 248, 15);
+        ctx.strokeRect(372, 17, 248, 15);
 
         // Golden Winged Timer Crest
         ctx.fillStyle = "#581c87";
@@ -3132,19 +3249,19 @@ chatForm.addEventListener("submit", (e) => {
 
         // STAND Gauges
         ctx.fillStyle = "#090d16";
-        ctx.fillRect(60, 35, 165, 7);
-        ctx.fillRect(455, 35, 165, 7);
+        ctx.fillRect(62, 35, 165, 7);
+        ctx.fillRect(453, 35, 165, 7);
         ctx.fillStyle = game.p1.standOn ? "#38bdf8" : "#64748b";
-        ctx.fillRect(61, 36, Math.round((game.p1.standGauge / 100) * 163), 5);
+        ctx.fillRect(63, 36, Math.round((game.p1.standGauge / 100) * 163), 5);
         ctx.fillStyle = game.p2.standOn ? "#38bdf8" : "#64748b";
-        ctx.fillRect(619 - Math.round((game.p2.standGauge / 100) * 163), 36, Math.round((game.p2.standGauge / 100) * 163), 5);
+        ctx.fillRect(617 - Math.round((game.p2.standGauge / 100) * 163), 36, Math.round((game.p2.standGauge / 100) * 163), 5);
 
         ctx.font = "bold 10px monospace";
         ctx.fillStyle = "#fef08a";
         ctx.textAlign = "left";
-        ctx.fillText(`STAND • ${game.p1.f.name}`, 60, 52);
+        ctx.fillText(`STAND • ${game.p1.f.name}`, 62, 52);
         ctx.textAlign = "right";
-        ctx.fillText(`${game.p2.f.name} • STAND`, 620, 52);
+        ctx.fillText(`${game.p2.f.name} • STAND`, 618, 52);
 
         // Bottom Super Gauge Crests ("0"-"3")
         const p1Lv = Math.floor(game.p1.superMeter / 33);
@@ -3184,56 +3301,79 @@ chatForm.addEventListener("submit", (e) => {
         ctx.textAlign = "left";
         if (game.p1.combo >= 2) {
             ctx.fillStyle = "#facc15";
-            ctx.font = "900 19px monospace";
+            ctx.font = "900 20px monospace";
             ctx.fillText(`${game.p1.combo} HITS!`, 18, 86);
         }
     }
 
     function drawStage() {
+        const midX = (game.p1.x + game.p2.x) / 2;
+        const camX = (340 - midX) * 0.14;
+
+        // Golden Sunset Sky
         const sky = ctx.createLinearGradient(0, 0, 0, 265);
-        sky.addColorStop(0, "#7c3aed");
-        sky.addColorStop(0.45, "#f472b6");
-        sky.addColorStop(0.85, "#fdba74");
+        sky.addColorStop(0, "#6d28d9");
+        sky.addColorStop(0.45, "#ec4899");
+        sky.addColorStop(0.85, "#fb923c");
         sky.addColorStop(1, "#fef08a");
         ctx.fillStyle = sky;
         ctx.fillRect(0, 0, canvas.width, 266);
 
-        // Render extracted PS1 stage texture if loaded, layered over sunset sky
-        const stBg = CPS3_ASSETS.stage_bg;
-        if (stBg && stBg.complete && stBg.naturalWidth > 0) {
-            ctx.save();
-            ctx.globalAlpha = 0.45;
-            ctx.drawImage(stBg, 0, 40, canvas.width, 226);
-            ctx.restore();
+        // Drifting Sunset Clouds
+        ctx.fillStyle = "rgba(254, 240, 138, 0.28)";
+        for (let i = 0; i < 4; i++) {
+            const cx = ((i * 195 + game.tick * 0.25 + camX * 0.4) % (canvas.width + 120)) - 60;
+            ctx.fillRect(cx, 66 + (i % 2) * 22, 95, 10);
+            ctx.fillRect(cx + 18, 59 + (i % 2) * 22, 55, 7);
         }
 
-        // Carved Sandstone Columns
+        // Temple Archway Silhouette in Midground
+        const archX = 185 + camX * 0.55;
+        ctx.fillStyle = "rgba(120, 53, 15, 0.36)";
+        ctx.fillRect(archX, 74, 310, 192);
+        ctx.fillStyle = sky;
+        ctx.fillRect(archX + 65, 118, 180, 148);
+
+        // Carved Sandstone Columns with Capitals & Grooves
         [
-            { x: 24, w: 68, color: "#b45309", shade: "#78350f" },
-            { x: 145, w: 46, color: "#d97706", shade: "#92400e" },
-            { x: 485, w: 46, color: "#d97706", shade: "#92400e" },
-            { x: 584, w: 74, color: "#b45309", shade: "#78350f" }
+            { x: 24, w: 68, color: "#b45309", shade: "#78350f", m: 1.0 },
+            { x: 145, w: 46, color: "#d97706", shade: "#92400e", m: 0.7 },
+            { x: 485, w: 46, color: "#d97706", shade: "#92400e", m: 0.7 },
+            { x: 584, w: 74, color: "#b45309", shade: "#78350f", m: 1.0 }
         ].forEach((pl) => {
+            const px = pl.x + camX * pl.m;
             ctx.fillStyle = pl.color;
-            ctx.fillRect(pl.x, 45, pl.w, 221);
+            ctx.fillRect(px, 46, pl.w, 220);
             ctx.fillStyle = pl.shade;
-            ctx.fillRect(pl.x + pl.w - 14, 45, 14, 221);
+            ctx.fillRect(px + pl.w - 14, 46, 14, 220);
+            ctx.fillStyle = "#f59e0b";
+            ctx.fillRect(px - 5, 46, pl.w + 10, 12);
+            ctx.fillRect(px - 6, 252, pl.w + 12, 14);
+            ctx.fillStyle = "rgba(254, 240, 138, 0.32)";
+            for (let y = 76; y < 238; y += 36) {
+                ctx.fillRect(px + 8, y, pl.w - 24, 3);
+                ctx.fillRect(px + 12, y + 7, pl.w - 32, 2);
+            }
         });
 
-        // Sandstone Floor
+        // Perspective Sandstone Courtyard Floor
         const floorGrad = ctx.createLinearGradient(0, 266, 0, 340);
         floorGrad.addColorStop(0, "#d97706");
         floorGrad.addColorStop(1, "#78350f");
         ctx.fillStyle = floorGrad;
         ctx.fillRect(0, 266, canvas.width, 74);
 
-        ctx.strokeStyle = "rgba(69, 26, 3, 0.55)";
+        ctx.strokeStyle = "rgba(69, 26, 3, 0.58)";
         ctx.lineWidth = 2;
         ctx.beginPath();
         ctx.moveTo(0, 266);
         ctx.lineTo(canvas.width, 266);
         ctx.moveTo(0, 294);
         ctx.lineTo(canvas.width, 294);
+        for (let i = -2; i <= 9; i++) {
+            ctx.moveTo(i * 95 + 40 + camX, 266);
+            ctx.lineTo(i * 135 - 20 + camX * 1.3, 340);
+        }
         ctx.stroke();
     }
 
@@ -3291,7 +3431,7 @@ chatForm.addEventListener("submit", (e) => {
             const py = Math.round(pr.y);
             ctx.fillStyle = pr.color;
             ctx.shadowColor = pr.color;
-            ctx.shadowBlur = 12;
+            ctx.shadowBlur = 14;
             ctx.beginPath();
             ctx.arc(px, py, pr.r, 0, Math.PI * 2);
             ctx.fill();
@@ -3307,21 +3447,22 @@ chatForm.addEventListener("submit", (e) => {
             if (pt.text) {
                 pt.x += pt.vx || 0;
                 pt.y += pt.vy;
-                ctx.fillStyle = "#7e22ce";
-                ctx.font = "900 18px sans-serif";
-                ctx.fillText(pt.text, Math.round(pt.x) + 1, Math.round(pt.y) + 1);
+                ctx.fillStyle = "#581c87";
+                ctx.font = "900 19px sans-serif";
+                ctx.fillText(pt.text, Math.round(pt.x) + 1.5, Math.round(pt.y) + 1.5);
                 ctx.fillStyle = pt.color;
                 ctx.fillText(pt.text, Math.round(pt.x), Math.round(pt.y));
             } else {
                 pt.x += pt.vx;
                 pt.y += pt.vy;
-                const hm = CPS3_ASSETS.hitmark_0;
-                if (hm && hm.complete && hm.naturalWidth > 0) {
-                    ctx.drawImage(hm, 0, 0, 64, 64, Math.round(pt.x) - 16, Math.round(pt.y) - 16, 32, 32);
-                } else {
-                    ctx.fillStyle = pt.color;
-                    ctx.fillRect(Math.round(pt.x), Math.round(pt.y), 6, 6);
-                }
+                ctx.strokeStyle = pt.color || "#fef08a";
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.moveTo(pt.x - 6, pt.y);
+                ctx.lineTo(pt.x + 6, pt.y);
+                ctx.moveTo(pt.x, pt.y - 6);
+                ctx.lineTo(pt.x, pt.y + 6);
+                ctx.stroke();
             }
             return pt.life > 0;
         });
@@ -3331,11 +3472,21 @@ chatForm.addEventListener("submit", (e) => {
         if (game.cutin && game.cutin.timer > 0) {
             game.cutin.timer--;
             const rad = ctx.createRadialGradient(340, 170, 20, 340, 170, 340);
-            rad.addColorStop(0, "rgba(56, 189, 248, 0.85)");
-            rad.addColorStop(0.5, "rgba(30, 58, 138, 0.88)");
-            rad.addColorStop(1, "rgba(9, 13, 22, 0.94)");
+            rad.addColorStop(0, "rgba(56, 189, 248, 0.88)");
+            rad.addColorStop(0.5, "rgba(30, 58, 138, 0.90)");
+            rad.addColorStop(1, "rgba(9, 13, 22, 0.95)");
             ctx.fillStyle = rad;
             ctx.fillRect(0, 56, canvas.width, 244);
+
+            ctx.strokeStyle = "#ffffff";
+            ctx.lineWidth = 2;
+            for (let i = 0; i < 16; i++) {
+                const ang = (i / 16) * Math.PI * 2 + game.tick * 0.08;
+                ctx.beginPath();
+                ctx.moveTo(340 + Math.cos(ang) * 55, 170 + Math.sin(ang) * 38);
+                ctx.lineTo(340 + Math.cos(ang) * 340, 170 + Math.sin(ang) * 220);
+                ctx.stroke();
+            }
 
             ctx.fillStyle = "#facc15";
             ctx.font = "900 22px monospace";
@@ -3356,13 +3507,15 @@ chatForm.addEventListener("submit", (e) => {
             ctx.fillText(game.winnerText, 340, 164);
             ctx.fillStyle = "#38bdf8";
             ctx.font = "bold 12px monospace";
-            ctx.fillText("Click 'Roster' to pick another Stand User", 340, 190);
+            ctx.fillText("Click 'STAND PROUD!' for Rematch or 'Roster' to Switch", 340, 190);
             ctx.textAlign = "left";
         }
 
         drawScanlines();
         ctx.restore();
     }
+
+
 
 
 
