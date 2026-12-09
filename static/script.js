@@ -1861,13 +1861,16 @@ chatForm.addEventListener("submit", (e) => {
     function createPlayer(fighter, x, facing) {
         return {
             f: fighter, x, y: 265, vx: 0, vy: 0, facing,
+            standX: x - facing * 30, standY: 248,
             hp: 100, maxHp: 100,
             standGauge: 100, standOn: true,
             superMeter: 50,
             state: "idle", stateTimer: 0,
+            dashTimer: 0, lastTapDir: 0, lastTapTime: 0,
             crouching: false, grounded: true,
             attackBox: null, hitApplied: false,
-            combo: 0, flash: 0
+            combo: 0, flash: 0,
+            afterimages: []
         };
     }
 
@@ -1875,13 +1878,14 @@ chatForm.addEventListener("submit", (e) => {
         const p1F = FIGHTERS[selectedId] || FIGHTERS.CYBER;
         const p2F = FIGHTERS[cpuSelect.value] || FIGHTERS.AURA;
         game = {
-            p1: createPlayer(p1F, 140, 1),
-            p2: createPlayer(p2F, 540, -1),
+            p1: createPlayer(p1F, 150, 1),
+            p2: createPlayer(p2F, 530, -1),
             projectiles: [],
             particles: [],
             cutin: null,
             hitStop: 0,
             shake: 0,
+            camX: 0,
             timer: 99,
             tick: 0,
             over: false,
@@ -1895,49 +1899,86 @@ chatForm.addEventListener("submit", (e) => {
 
     function spawnMenacing(x, y, color) {
         game.particles.push({
-            x: x + (Math.random() - 0.5) * 36,
+            x: x + (Math.random() - 0.5) * 38,
             y: y - 20 - Math.random() * 40,
-            vy: -0.9 - Math.random() * 0.7,
+            vx: (Math.random() - 0.5) * 0.6,
+            vy: -1.1 - Math.random() * 0.7,
             life: 36,
             text: "ゴ",
             color: color || "#c084fc"
         });
     }
 
+    function spawnDust(x, y, dir, count = 5) {
+        for (let i = 0; i < count; i++) {
+            game.particles.push({
+                x: x + (Math.random() - 0.5) * 14,
+                y: y - Math.random() * 8,
+                vx: -dir * (1.5 + Math.random() * 3.2),
+                vy: -0.4 - Math.random() * 1.4,
+                life: 16 + Math.random() * 8,
+                size: 5 + Math.random() * 4,
+                color: "rgba(254, 240, 138, 0.7)"
+            });
+        }
+    }
+
+    function triggerDash(p, dir) {
+        if (!game || game.over || p.dashTimer > 0 || p.state === "hurt") return;
+        const dashDir = dir || p.facing;
+        p.dashTimer = 12;
+        p.vx = dashDir * (p.f.speed * 2.55);
+        if (p.grounded) p.vy = -2.2; // Snappy hop-dash momentum
+        spawnDust(p.x, 266, dashDir, 6);
+    }
+
     function triggerMove(p, move) {
         if (!game || game.over || p.state === "hurt") return;
+        if (move === "dash") {
+            triggerDash(p, p.facing);
+            return;
+        }
         if (move === "stand") {
             if (p.standGauge > 15) {
                 p.standOn = !p.standOn;
                 spawnMenacing(p.x, p.y - 30, p.f.standColor);
+                spawnDust(p.x, 266, p.facing, 4);
             }
             return;
         }
         if (p.state !== "idle" && p.state !== "walk") return;
 
+        // Cancel dash directly into a momentum-boosted attack!
+        const dashBoost = p.dashTimer > 0 ? 1.45 : 1.0;
+        p.dashTimer = 0;
+
         if (move === "light") {
             p.state = "light";
-            p.stateTimer = 14;
+            p.stateTimer = 13;
             p.hitApplied = false;
-            const reach = p.standOn ? 78 : 48;
-            p.attackBox = { w: reach, h: 36, dmg: (p.standOn ? 8 : 5) * p.f.power, stun: 10, standHit: p.standOn };
+            p.vx += p.facing * 3.4 * dashBoost; // Forward step-in lunge
+            const reach = p.standOn ? 84 : 52;
+            p.attackBox = { w: reach, h: 38, dmg: (p.standOn ? 8 : 5) * p.f.power, stun: 11, standHit: p.standOn, launch: -2.2 };
         } else if (move === "heavy") {
             p.state = "heavy";
-            p.stateTimer = 24;
+            p.stateTimer = 23;
             p.hitApplied = false;
-            const reach = p.standOn ? 105 : 62;
-            p.attackBox = { w: reach, h: 48, dmg: (p.standOn ? 14 : 9) * p.f.power, stun: 18, standHit: p.standOn };
+            p.vx += p.facing * 5.8 * dashBoost; // Heavy lunging momentum
+            const reach = p.standOn ? 112 : 66;
+            p.attackBox = { w: reach, h: 50, dmg: (p.standOn ? 14 : 9) * p.f.power, stun: 20, standHit: p.standOn, launch: -6.4 };
+            spawnDust(p.x, 266, p.facing, 5);
             if (p.standOn) spawnMenacing(p.x + p.facing * 45, p.y - 35, p.f.standColor);
         } else if (move === "special") {
             p.state = "special";
-            p.stateTimer = 22;
+            p.stateTimer = 20;
+            p.vx -= p.facing * 2.4; // Recoil kickback
             p.superMeter = Math.min(100, p.superMeter + 12);
             game.projectiles.push({
                 owner: p,
-                x: p.x + p.facing * 42,
+                x: p.x + p.facing * 44,
                 y: p.y - 38,
-                vx: p.facing * 7.2,
-                r: p.standOn ? 14 : 10,
+                vx: p.facing * 8.6,
+                r: p.standOn ? 15 : 11,
                 dmg: (p.standOn ? 11 : 8) * p.f.power,
                 color: p.f.projColor
             });
@@ -1949,30 +1990,33 @@ chatForm.addEventListener("submit", (e) => {
             p.state = "super";
             p.stateTimer = 36;
             p.hitApplied = false;
-            p.vx = p.facing * 6.5;
-            p.attackBox = { w: 135, h: 64, dmg: 26 * p.f.power, stun: 28, standHit: true, isSuper: true };
-            game.cutin = { name: p.f.name, cry: p.f.cry, color: p.f.standColor, timer: 38 };
-            game.hitStop = 10;
+            p.vx = p.facing * 11.5; // High-speed Stand rush dash
+            p.attackBox = { w: 145, h: 66, dmg: 26 * p.f.power, stun: 30, standHit: true, isSuper: true, launch: -8.5 };
+            game.cutin = { name: p.f.name, cry: p.f.cry, color: p.f.standColor, timer: 34 };
+            game.hitStop = 9;
+            spawnDust(p.x, 266, p.facing, 10);
             for (let i = 0; i < 6; i++) spawnMenacing(p.x, p.y - 20, p.f.standColor);
         }
     }
 
-    function applyHit(attacker, defender, dmg, stun, standHit, isSuper) {
+    function applyHit(attacker, defender, dmg, stun, standHit, isSuper, launchVy = -3.0) {
         const guarding = defender.crouching || (defender === game.p1 && ((defender.facing === 1 && keys["KeyA"]) || (defender.facing === -1 && keys["KeyD"])));
         const finalDmg = guarding ? Math.max(1, Math.round(dmg * 0.25)) : Math.round(dmg);
         defender.hp = Math.max(0, defender.hp - finalDmg);
         defender.flash = 8;
-        defender.vx = attacker.facing * (isSuper ? 8 : 4.2);
+        defender.vx = attacker.facing * (isSuper ? 11.5 : (guarding ? 3.5 : 6.2));
 
         if (!guarding) {
             defender.state = "hurt";
             defender.stateTimer = stun;
+            defender.vy = launchVy;
+            defender.grounded = false;
             attacker.combo += 1;
             if (defender.standOn) {
                 defender.standGauge = Math.max(0, defender.standGauge - finalDmg * 1.4);
                 if (defender.standGauge === 0) {
                     defender.standOn = false;
-                    defender.stateTimer = 34; // Stand Crash!
+                    defender.stateTimer = 34;
                 }
             }
             if (standHit && attacker.f.healOnStand) {
@@ -1981,17 +2025,18 @@ chatForm.addEventListener("submit", (e) => {
         }
         attacker.superMeter = Math.min(100, attacker.superMeter + (guarding ? 6 : 16));
         defender.superMeter = Math.min(100, defender.superMeter + 8);
-        game.hitStop = isSuper ? 8 : 4;
-        game.shake = isSuper ? 10 : 4;
+        game.hitStop = isSuper ? 9 : 4;
+        game.shake = isSuper ? 12 : 5;
 
-        for (let i = 0; i < (isSuper ? 12 : 6); i++) {
+        for (let i = 0; i < (isSuper ? 16 : 8); i++) {
             game.particles.push({
                 x: defender.x,
                 y: defender.y - 36,
-                vx: (Math.random() - 0.5) * 8,
-                vy: (Math.random() - 0.5) * 8,
-                life: 18,
-                color: guarding ? "#38bdf8" : "#fbbf24"
+                vx: (Math.random() - 0.5) * 11,
+                vy: (Math.random() - 0.5) * 10 - 1.5,
+                life: 20,
+                size: isSuper ? 7 : 5,
+                color: guarding ? "#38bdf8" : "#facc15"
             });
         }
     }
@@ -1999,6 +2044,15 @@ chatForm.addEventListener("submit", (e) => {
     function updatePlayer(p, opp, isHuman) {
         p.facing = opp.x >= p.x ? 1 : -1;
         if (p.flash > 0) p.flash--;
+
+        // Record kinetic motion afterimages during dashes, jumps, or Supers
+        if (p.dashTimer > 0 || p.state === "super" || Math.abs(p.vx) > 5.5) {
+            if (game.tick % 2 === 0) {
+                p.afterimages.push({ x: p.x, y: p.y, facing: p.facing, alpha: 0.48 });
+            }
+        }
+        p.afterimages.forEach((a) => { a.alpha -= 0.08; });
+        p.afterimages = p.afterimages.filter((a) => a.alpha > 0);
 
         // Stand gauge drain / recharge
         if (p.standOn) {
@@ -2008,14 +2062,18 @@ chatForm.addEventListener("submit", (e) => {
             p.standGauge = Math.min(100, p.standGauge + 0.18);
         }
 
+        if (p.dashTimer > 0) {
+            p.dashTimer--;
+            p.vx *= 0.92;
+        }
+
         if (p.stateTimer > 0) {
             p.stateTimer--;
-            if (p.attackBox && !p.hitApplied && p.stateTimer <= 12) {
-                const reach = p.attackBox.w;
+            if (p.attackBox && !p.hitApplied && p.stateTimer <= 13) {
                 const dist = Math.abs(opp.x - p.x);
-                if (dist <= reach + 24 && Math.abs(opp.y - p.y) < 55) {
+                if (dist <= p.attackBox.w + 26 && Math.abs(opp.y - p.y) < 60) {
                     p.hitApplied = true;
-                    applyHit(p, opp, p.attackBox.dmg, p.attackBox.stun, p.attackBox.standHit, p.attackBox.isSuper);
+                    applyHit(p, opp, p.attackBox.dmg, p.attackBox.stun, p.attackBox.standHit, p.attackBox.isSuper, p.attackBox.launch);
                 }
             }
             if (p.stateTimer === 0) {
@@ -2026,64 +2084,88 @@ chatForm.addEventListener("submit", (e) => {
         }
 
         if (isHuman && (p.state === "idle" || p.state === "walk")) {
-            p.crouching = !!(keys["KeyS"] || keys["ArrowDown"]);
+            p.crouching = !!(keys["KeyS"] || keys["ArrowDown"]) && p.grounded;
             let moveDir = 0;
             if (keys["KeyA"] || keys["ArrowLeft"]) moveDir -= 1;
             if (keys["KeyD"] || keys["ArrowRight"]) moveDir += 1;
-            if (!p.crouching && moveDir !== 0) {
-                p.vx = moveDir * p.f.speed;
-                p.state = "walk";
-            } else {
-                p.vx *= 0.7;
-                if (p.state === "walk") p.state = "idle";
+
+            if (p.dashTimer === 0) {
+                if (!p.crouching && moveDir !== 0) {
+                    // Smooth acceleration with inertia
+                    p.vx += (moveDir * p.f.speed - p.vx) * 0.35;
+                    p.state = "walk";
+                } else {
+                    p.vx *= 0.72;
+                    if (p.state === "walk" && Math.abs(p.vx) < 0.4) p.state = "idle";
+                }
             }
+
             if ((keys["KeyW"] || keys["ArrowUp"]) && p.grounded) {
-                p.vy = -11.5;
+                p.vy = -12.4;
+                p.vx += moveDir * 2.2; // Momentum jump arc
                 p.grounded = false;
+                spawnDust(p.x, 266, moveDir || p.facing, 5);
             }
         } else if (!isHuman && (p.state === "idle" || p.state === "walk")) {
-            // Smart CPS-3 AI Opponent
             const dist = Math.abs(opp.x - p.x);
             p.crouching = false;
-            if (p.superMeter >= 100 && dist < 150 && Math.random() < 0.08) {
+            if (p.superMeter >= 100 && dist < 170 && Math.random() < 0.09) {
                 triggerMove(p, "super");
             } else if (!p.standOn && p.standGauge > 60 && Math.random() < 0.03) {
                 triggerMove(p, "stand");
-            } else if (dist > 180) {
-                p.vx = p.facing * (p.f.speed * 0.85);
-                if (Math.random() < 0.025) triggerMove(p, "special");
+            } else if (dist > 220 && Math.random() < 0.04) {
+                triggerDash(p, p.facing);
+            } else if (dist > 175) {
+                p.vx += (p.facing * (p.f.speed * 0.9) - p.vx) * 0.25;
+                if (Math.random() < 0.03) triggerMove(p, "special");
             } else if (dist > 85) {
-                p.vx = p.facing * (p.f.speed * 0.65);
-                if (Math.random() < 0.04) triggerMove(p, "heavy");
+                p.vx += (p.facing * (p.f.speed * 0.72) - p.vx) * 0.25;
+                if (Math.random() < 0.045) triggerMove(p, "heavy");
             } else {
-                p.vx *= 0.6;
+                p.vx *= 0.65;
                 const r = Math.random();
-                if (r < 0.045) triggerMove(p, "light");
-                else if (r < 0.075) triggerMove(p, "heavy");
-                else if (r < 0.095) p.crouching = true;
+                if (r < 0.05) triggerMove(p, "light");
+                else if (r < 0.08) triggerMove(p, "heavy");
+                else if (r < 0.105) triggerDash(p, -p.facing); // AI Backdash!
             }
         } else {
-            p.vx *= 0.85;
+            p.vx *= 0.86;
         }
 
-        // Gravity & arena bounds
-        p.x = Math.max(46, Math.min(canvas.width - 46, p.x + p.vx));
+        // Apply horizontal velocity + arena wall bounce if knocked back hard
+        p.x += p.vx;
+        if (p.x < 46) {
+            p.x = 46;
+            if (p.state === "hurt") p.vx = Math.abs(p.vx) * 0.5;
+        } else if (p.x > canvas.width - 46) {
+            p.x = canvas.width - 46;
+            if (p.state === "hurt") p.vx = -Math.abs(p.vx) * 0.5;
+        }
+
+        // Gravity & Landing Impact Dust
         if (!p.grounded) {
             p.y += p.vy;
-            p.vy += 0.62;
+            p.vy += 0.64;
             if (p.y >= 265) {
                 p.y = 265;
+                if (p.vy > 4) spawnDust(p.x, 266, 0, 4);
                 p.vy = 0;
                 p.grounded = true;
             }
         }
+
+        // Spring-physics tracking for the Stand so it trails behind movement and snaps forward on attack
+        const attacking = (p.state === "light" || p.state === "heavy" || p.state === "super");
+        const targetStandX = p.x + (attacking ? p.facing * 56 : -p.facing * 32);
+        const targetStandY = p.y - 16 + Math.round(Math.cos(game.tick * 0.16)) * 3;
+        p.standX += (targetStandX - p.standX) * (attacking ? 0.42 : 0.22);
+        p.standY += (targetStandY - p.standY) * 0.28;
     }
 
     // ========================================================================
     // AUTHENTIC CAPCOM CPS-3 ARCADE RENDERER (GOLDEN WINGED HUD + INKED SPRITES)
     // ========================================================================
 
-    // 14x14 Pixel-Art Corner Portrait Matrix (O=Outline, H=Hair, S=Skin, D=Shadow, V=Visor, C=Collar)
     const PORTRAIT_MATRIX = [
         "..OOOOOOOOOO..",
         ".OHHHHHHHHHHO.",
@@ -2101,7 +2183,6 @@ chatForm.addEventListener("submit", (e) => {
         "OCCCCCCCCCCCO."
     ];
 
-    // High-Detail 24x36 Inked CPS-3 Fighter Matrices (O=1px Dark Ink Outline, H=Hair, S=Skin, D=Shade, V=Visor, C=Coat, L=CoatLight, T=Trim, P=Pants, R=PantsShade, B=Boots, F=Fist)
     const CPS3_FIGHTER_IDLE = [
         ".......OOOOOOOO.........",
         "......OHHHHHHHHO........",
@@ -2129,6 +2210,51 @@ chatForm.addEventListener("submit", (e) => {
         "...OBBBBO...OBBBBO......",
         "..OBBBBBO...OBBBBBO.....",
         "..OOOOOOO...OOOOOOO....."
+    ];
+
+    const CPS3_FIGHTER_WALK = [
+        ".......OOOOOOOO.........",
+        "......OHHHHHHHHO........",
+        ".....OHHHHHHHHHHO.......",
+        ".....OHSSSSSSSSHO.......",
+        ".....OHSVVVVVVVSO.......",
+        ".....OHSDSSSSSSHO.......",
+        "......OSSSSSSSO.........",
+        ".......OOOOOOO..........",
+        ".....OOCCCCCCCOO........",
+        "....OCLCCCCCCCLCO.......",
+        "...OOCLCTTTTTCLCOO......",
+        "..OOC.CCTTTTTCC.COO.....",
+        "..OFF.CCTTTTTCC.FFO.....",
+        "......CCTTTTTCC.........",
+        "......OOTTTTTTO.........",
+        ".....OPPPPPPPPPO........",
+        "....OPPRPO..OPPRPO......",
+        "...OPPPO......OPPPO.....",
+        "..OPPRO........OPPRO....",
+        "..OPPPO........OPPPO....",
+        ".OBBBBO........OBBBBO...",
+        ".OOOOOO........OOOOOO..."
+    ];
+
+    const CPS3_FIGHTER_JUMP = [
+        ".......OOOOOOOO.........",
+        "......OHHHHHHHHO........",
+        ".....OHHHHHHHHHHO.......",
+        ".....OHSSSSSSSSHO.......",
+        ".....OHSVVVVVVVSO.......",
+        ".....OHSDSSSSSSHO.......",
+        "......OSSSSSSSO.........",
+        ".......OOOOOOO..........",
+        "....OOOCCCCCCCOOO.......",
+        "...OCLCCCCCCCCCLCO......",
+        "..OFF.CCTTTTTCC.FFO.....",
+        "......CCTTTTTCC.........",
+        "......OOTTTTTTO.........",
+        "....OOPPPPPPPPPOO.......",
+        "...OPPRPO...OPPRPO......",
+        "..OBBBBO.....OBBBBO.....",
+        "..OOOOOO.....OOOOOO....."
     ];
 
     const CPS3_FIGHTER_PUNCH = [
@@ -2179,7 +2305,6 @@ chatForm.addEventListener("submit", (e) => {
         ".OOOOOOO.....OOOOOOO...."
     ];
 
-    // 26x28 Shaded Guardian Stand Matrix (O=GlowOutline, A=Armor, L=Highlight, E=Eyes, G=Core, W=Fist)
     const CPS3_STAND_IDLE = [
         "........OOOOOOOO..........",
         ".......OAAAAAAAOO.........",
@@ -2245,7 +2370,6 @@ chatForm.addEventListener("submit", (e) => {
     }
 
     function drawCornerPortrait(x, y, facing, f) {
-        // Ornate Gold Filigree Portrait Frame (CPS-3 style)
         ctx.fillStyle = "#090d16";
         ctx.fillRect(x, y, 42, 42);
         ctx.strokeStyle = "#facc15";
@@ -2266,21 +2390,30 @@ chatForm.addEventListener("submit", (e) => {
 
     function drawPixelFighter(p) {
         const f = p.f;
-        const bob = p.state === "idle" ? Math.round(Math.sin(game.tick * 0.14)) * 2 : 0;
+        const bob = p.state === "idle" ? Math.round(Math.sin(game.tick * 0.16)) * 2 : 0;
 
-        // 1. Translucent Multi-Arm CPS-3 Stand Projection
+        // 0. Kinetic Dash / Velocity Afterimages
+        p.afterimages.forEach((img) => {
+            ctx.save();
+            ctx.globalAlpha = img.alpha * 0.65;
+            drawMatrix(CPS3_FIGHTER_WALK, img.x, img.y, img.facing, {
+                O: f.standColor, H: f.standColor, S: f.standColor, D: f.standColor,
+                V: "#ffffff", C: f.standColor, L: "#ffffff", T: "#ffffff",
+                P: f.standColor, R: f.standColor, B: f.standColor, F: "#ffffff"
+            }, 3);
+            ctx.restore();
+        });
+
+        // 1. Spring-Animated Multi-Arm CPS-3 Stand Projection
         if (p.standOn) {
             const attacking = (p.state === "light" || p.state === "heavy" || p.state === "super");
-            const extend = attacking ? p.facing * 52 : -p.facing * 32;
-            const sx = p.x + extend;
-            const sy = p.y - 16 + Math.round(Math.cos(game.tick * 0.16)) * 3;
             const sMatrix = attacking ? CPS3_STAND_RUSH : CPS3_STAND_IDLE;
 
             ctx.save();
             ctx.globalAlpha = 0.85;
             ctx.shadowColor = f.standColor;
             ctx.shadowBlur = 14;
-            drawMatrix(sMatrix, sx, sy, p.facing, {
+            drawMatrix(sMatrix, p.standX, p.standY, p.facing, {
                 O: "#090d16",
                 A: f.standColor,
                 L: "#ffffff",
@@ -2289,31 +2422,35 @@ chatForm.addEventListener("submit", (e) => {
                 W: "#ffffff"
             }, 3);
 
-            // Multi-arm ORA/MUDA afterimages during Heavy or Super
             if (p.state === "heavy" || p.state === "super") {
                 ctx.globalAlpha = 0.55;
-                const jitterX = Math.sin(game.tick * 1.3) * 14;
-                const jitterY = Math.cos(game.tick * 1.1) * 8;
-                drawMatrix(CPS3_STAND_RUSH, sx + p.facing * 16 + jitterX, sy - 10 + jitterY, p.facing, {
+                const jitterX = Math.sin(game.tick * 1.4) * 16;
+                const jitterY = Math.cos(game.tick * 1.2) * 9;
+                drawMatrix(CPS3_STAND_RUSH, p.standX + p.facing * 18 + jitterX, p.standY - 10 + jitterY, p.facing, {
                     O: f.standColor, A: "#ffffff", L: f.standColor, E: "#fff", G: "#fff", W: "#fff"
                 }, 3);
             }
             ctx.restore();
         }
 
-        // 2. Soft Oval Arena Shadow
+        // 2. Dynamic Ground Shadow (shrinks slightly when jumping high)
+        const heightFactor = Math.max(0.45, 1 - (265 - p.y) / 220);
         ctx.fillStyle = "rgba(24, 16, 8, 0.48)";
         ctx.beginPath();
-        ctx.ellipse(p.x, 268, 28, 7, 0, 0, Math.PI * 2);
+        ctx.ellipse(p.x, 268, 28 * heightFactor, 7 * heightFactor, 0, 0, Math.PI * 2);
         ctx.fill();
 
-        // 3. Inked & Shaded CPS-3 Fighter Sprite
+        // 3. Multi-Frame Inked & Shaded CPS-3 Fighter Sprite
         ctx.save();
         if (p.flash > 0 && p.flash % 2 === 0) ctx.filter = "brightness(2.5)";
 
         let sprite = CPS3_FIGHTER_IDLE;
-        if (p.crouching) sprite = CPS3_FIGHTER_CROUCH;
+        if (!p.grounded) sprite = CPS3_FIGHTER_JUMP;
+        else if (p.crouching) sprite = CPS3_FIGHTER_CROUCH;
         else if (!p.standOn && (p.state === "light" || p.state === "heavy")) sprite = CPS3_FIGHTER_PUNCH;
+        else if (p.state === "walk" || p.dashTimer > 0) {
+            sprite = (Math.floor(game.tick / 6) % 2 === 0) ? CPS3_FIGHTER_WALK : CPS3_FIGHTER_IDLE;
+        }
 
         drawMatrix(sprite, p.x, p.y + bob, p.facing, {
             O: "#090d16",
@@ -2333,11 +2470,9 @@ chatForm.addEventListener("submit", (e) => {
     }
 
     function drawHUD() {
-        // 1. Corner Character Portraits
         drawCornerPortrait(10, 12, 1, game.p1.f);
         drawCornerPortrait(628, 12, -1, game.p2.f);
 
-        // 2. Arcade Header Labels ("CHALLENGER" & "1 WIN")
         ctx.font = "900 11px monospace";
         ctx.fillStyle = "#f97316";
         ctx.textAlign = "left";
@@ -2346,7 +2481,6 @@ chatForm.addEventListener("submit", (e) => {
         ctx.fillStyle = "#facc15";
         ctx.fillText("1 WIN", 622, 13);
 
-        // 3. CPS-3 Golden-Bordered Angled Health Bars
         ctx.fillStyle = "#450a0a";
         ctx.fillRect(56, 17, 252, 14);
         ctx.fillRect(372, 17, 252, 14);
@@ -2367,13 +2501,11 @@ chatForm.addEventListener("submit", (e) => {
         ctx.fillStyle = g2;
         ctx.fillRect(373, 18, p2W, 12);
 
-        // Ornate Gold Trim Around Health Bars
         ctx.strokeStyle = "#facc15";
         ctx.lineWidth = 2;
         ctx.strokeRect(56, 17, 252, 14);
         ctx.strokeRect(372, 17, 252, 14);
 
-        // 4. Center Golden Winged Timer Emblem
         ctx.fillStyle = "#581c87";
         ctx.beginPath();
         ctx.moveTo(306, 14);
@@ -2386,7 +2518,6 @@ chatForm.addEventListener("submit", (e) => {
         ctx.lineWidth = 2.5;
         ctx.stroke();
 
-        // Gold Wings Flanking Timer
         ctx.fillStyle = "#facc15";
         ctx.fillRect(296, 16, 12, 5);
         ctx.fillRect(300, 23, 9, 4);
@@ -2398,7 +2529,6 @@ chatForm.addEventListener("submit", (e) => {
         ctx.textAlign = "center";
         ctx.fillText(String(Math.ceil(game.timer)).padStart(2, "0"), 340, 32);
 
-        // 5. "STAND" Gauges Under Health Bars
         ctx.fillStyle = "#090d16";
         ctx.fillRect(58, 34, 165, 7);
         ctx.fillRect(457, 34, 165, 7);
@@ -2414,11 +2544,9 @@ chatForm.addEventListener("submit", (e) => {
         ctx.textAlign = "right";
         ctx.fillText(`${game.p2.f.name} • STAND`, 622, 50);
 
-        // 6. Bottom Numbered Super Gauge Crests (CPS-3 Level Box "0"-"3")
         const p1Lv = Math.floor(game.p1.superMeter / 33);
         const p2Lv = Math.floor(game.p2.superMeter / 33);
 
-        // P1 Bottom Crest & Pink/Gold Super Bar
         ctx.fillStyle = "#090d16";
         ctx.fillRect(12, 306, 30, 28);
         ctx.strokeStyle = "#facc15";
@@ -2436,7 +2564,6 @@ chatForm.addEventListener("submit", (e) => {
         ctx.fillStyle = game.p1.superMeter >= 100 ? "#f59e0b" : "#e879f9";
         ctx.fillRect(46, 322, Math.round((game.p1.superMeter / 100) * 186), 8);
 
-        // P2 Bottom Crest & Super Bar
         ctx.fillStyle = "#090d16";
         ctx.fillRect(638, 306, 30, 28);
         ctx.strokeStyle = "#facc15";
@@ -2460,7 +2587,11 @@ chatForm.addEventListener("submit", (e) => {
     }
 
     function drawStage() {
-        // Warm Golden Sunset Temple Courtyard Sky (CPS-3 Heritage Palette)
+        // Subtle Parallax Camera Shift based on midpoint between fighters
+        const midX = (game.p1.x + game.p2.x) / 2;
+        const targetCam = (340 - midX) * 0.14;
+        game.camX += (targetCam - game.camX) * 0.15;
+
         const sky = ctx.createLinearGradient(0, 0, 0, 265);
         sky.addColorStop(0, "#7c3aed");
         sky.addColorStop(0.45, "#f472b6");
@@ -2469,32 +2600,48 @@ chatForm.addEventListener("submit", (e) => {
         ctx.fillStyle = sky;
         ctx.fillRect(0, 0, canvas.width, 266);
 
-        // Distant Temple Archway & KKMMPTC Tower Silhouette
-        ctx.fillStyle = "rgba(120, 53, 15, 0.32)";
-        ctx.fillRect(190, 75, 300, 190);
-        ctx.clearRect(250, 120, 180, 145);
-        ctx.fillStyle = sky;
-        ctx.fillRect(250, 120, 180, 145);
+        // Drifting Golden Sunset Clouds (Parallax Layer 1)
+        ctx.fillStyle = "rgba(254, 240, 138, 0.25)";
+        for (let i = 0; i < 4; i++) {
+            const cx = ((i * 190 + game.tick * 0.25 + game.camX * 0.4) % (canvas.width + 120)) - 60;
+            ctx.fillRect(cx, 62 + (i % 2) * 24, 88, 10);
+            ctx.fillRect(cx + 14, 56 + (i % 2) * 24, 54, 8);
+        }
 
-        // Foreground & Midground Carved Sandstone Pillars
+        // Distant Temple Archway (Parallax Layer 2)
+        const archX = 190 + game.camX * 0.6;
+        ctx.fillStyle = "rgba(120, 53, 15, 0.32)";
+        ctx.fillRect(archX, 75, 300, 190);
+        ctx.fillStyle = sky;
+        ctx.fillRect(archX + 60, 120, 180, 145);
+
+        // Foreground & Midground Carved Sandstone Pillars (Parallax Layer 3)
         const pillars = [
-            { x: 26, w: 68, color: "#b45309", shade: "#78350f" },
-            { x: 145, w: 46, color: "#d97706", shade: "#92400e" },
-            { x: 485, w: 46, color: "#d97706", shade: "#92400e" },
-            { x: 582, w: 74, color: "#b45309", shade: "#78350f" }
+            { x: 26, w: 68, color: "#b45309", shade: "#78350f", pMult: 1.1 },
+            { x: 145, w: 46, color: "#d97706", shade: "#92400e", pMult: 0.8 },
+            { x: 485, w: 46, color: "#d97706", shade: "#92400e", pMult: 0.8 },
+            { x: 582, w: 74, color: "#b45309", shade: "#78350f", pMult: 1.1 }
         ];
         pillars.forEach((pl) => {
+            const px = pl.x + game.camX * pl.pMult;
             ctx.fillStyle = pl.color;
-            ctx.fillRect(pl.x, 45, pl.w, 221);
+            ctx.fillRect(px, 45, pl.w, 221);
             ctx.fillStyle = pl.shade;
-            ctx.fillRect(pl.x + pl.w - 14, 45, 14, 221);
-            // Carved Hieroglyph / Circuit Bands
+            ctx.fillRect(px + pl.w - 14, 45, 14, 221);
             ctx.fillStyle = "rgba(254, 240, 138, 0.35)";
             for (let y = 70; y < 240; y += 34) {
-                ctx.fillRect(pl.x + 8, y, pl.w - 24, 3);
-                ctx.fillRect(pl.x + 12, y + 8, pl.w - 32, 2);
+                ctx.fillRect(px + 8, y, pl.w - 24, 3);
+                ctx.fillRect(px + 12, y + 8, pl.w - 32, 2);
             }
         });
+
+        // Floating Golden Ambient Sparks in the Arena
+        ctx.fillStyle = "rgba(254, 240, 138, 0.5)";
+        for (let i = 0; i < 10; i++) {
+            const mx = (i * 71 + game.tick * 0.4 + game.camX) % canvas.width;
+            const my = 120 + ((i * 43 + Math.sin(game.tick * 0.04 + i) * 20) % 130);
+            ctx.fillRect(mx, my, 2, 2);
+        }
 
         // Warm Sandstone Courtyard Arena Floor
         const floorGrad = ctx.createLinearGradient(0, 266, 0, 340);
@@ -2503,7 +2650,6 @@ chatForm.addEventListener("submit", (e) => {
         ctx.fillStyle = floorGrad;
         ctx.fillRect(0, 266, canvas.width, 74);
 
-        // Perspective Stone Floor Lines
         ctx.strokeStyle = "rgba(69, 26, 3, 0.55)";
         ctx.lineWidth = 2;
         ctx.beginPath();
@@ -2511,9 +2657,9 @@ chatForm.addEventListener("submit", (e) => {
         ctx.lineTo(canvas.width, 266);
         ctx.moveTo(0, 294);
         ctx.lineTo(canvas.width, 294);
-        for (let i = -2; i <= 8; i++) {
-            ctx.moveTo(i * 95 + 40, 266);
-            ctx.lineTo(i * 135 - 20, 340);
+        for (let i = -2; i <= 9; i++) {
+            ctx.moveTo(i * 95 + 40 + game.camX, 266);
+            ctx.lineTo(i * 135 - 20 + game.camX * 1.4, 340);
         }
         ctx.stroke();
     }
@@ -2544,7 +2690,7 @@ chatForm.addEventListener("submit", (e) => {
                 pr.x += pr.vx;
                 const target = pr.owner === game.p1 ? game.p2 : game.p1;
                 if (Math.abs(pr.x - target.x) < 26 && Math.abs(pr.y - (target.y - 36)) < 36) {
-                    applyHit(pr.owner, target, pr.dmg, 12, false, false);
+                    applyHit(pr.owner, target, pr.dmg, 12, false, false, -2.5);
                     return false;
                 }
                 return pr.x > 0 && pr.x < canvas.width;
@@ -2568,7 +2714,6 @@ chatForm.addEventListener("submit", (e) => {
         drawPixelFighter(game.p1);
         drawPixelFighter(game.p2);
 
-        // Energy Projectiles
         game.projectiles.forEach((pr) => {
             const px = Math.round(pr.x);
             const py = Math.round(pr.y);
@@ -2582,10 +2727,10 @@ chatForm.addEventListener("submit", (e) => {
             ctx.shadowBlur = 0;
         });
 
-        // Hit Sparks & JoJo "ゴゴゴ" Katakana
         game.particles = game.particles.filter((pt) => {
             pt.life--;
             if (pt.text) {
+                pt.x += pt.vx || 0;
                 pt.y += pt.vy;
                 ctx.fillStyle = "#7e22ce";
                 ctx.font = "900 18px sans-serif";
@@ -2595,15 +2740,15 @@ chatForm.addEventListener("submit", (e) => {
             } else {
                 pt.x += pt.vx;
                 pt.y += pt.vy;
+                const sz = pt.size || 6;
                 ctx.fillStyle = pt.color;
-                ctx.fillRect(Math.round(pt.x), Math.round(pt.y), 6, 6);
+                ctx.fillRect(Math.round(pt.x), Math.round(pt.y), sz, sz);
             }
             return pt.life > 0;
         });
 
         drawHUD();
 
-        // Full-Screen Radial Blue CPS-3 Tandem Super Cut-In
         if (game.cutin && game.cutin.timer > 0) {
             game.cutin.timer--;
             const rad = ctx.createRadialGradient(340, 170, 20, 340, 170, 340);
@@ -2613,7 +2758,6 @@ chatForm.addEventListener("submit", (e) => {
             ctx.fillStyle = rad;
             ctx.fillRect(0, 56, canvas.width, 244);
 
-            // Speed Lines
             ctx.strokeStyle = "#ffffff";
             ctx.lineWidth = 2;
             for (let i = 0; i < 16; i++) {
@@ -2653,6 +2797,21 @@ chatForm.addEventListener("submit", (e) => {
 
     // Keyboard & On-Screen Arcade Controls
     window.addEventListener("keydown", (e) => {
+        if (!modal.classList.contains("hidden") && game && !game.over && !e.repeat) {
+            if (e.code === "ShiftLeft" || e.code === "ShiftRight") triggerDash(game.p1, game.p1.facing);
+            if (e.code === "KeyA" || e.code === "ArrowLeft") {
+                const now = performance.now();
+                if (game.p1.lastTapDir === -1 && now - game.p1.lastTapTime < 260) triggerDash(game.p1, -1);
+                game.p1.lastTapDir = -1;
+                game.p1.lastTapTime = now;
+            }
+            if (e.code === "KeyD" || e.code === "ArrowRight") {
+                const now = performance.now();
+                if (game.p1.lastTapDir === 1 && now - game.p1.lastTapTime < 260) triggerDash(game.p1, 1);
+                game.p1.lastTapDir = 1;
+                game.p1.lastTapTime = now;
+            }
+        }
         if (modal.classList.contains("hidden")) return;
         keys[e.code] = true;
         if (!game || game.over) return;
