@@ -63,8 +63,7 @@
                 <button class="menu-chip" data-query="Who created you?">👨‍💻 Developer Info</button>
             </div>
             <div class="menu-actions">
-                <button id="open-chess-btn" class="menu-action-btn" type="button">♟️ Play Chess (vs AI)</button>
-                <button id="open-ludo-btn" class="menu-action-btn" type="button">🎲 Play Ludo (AI / Multi)</button>
+                <button id="open-games-btn" class="menu-action-btn" type="button">🎮 Games</button>
                 <button id="open-gpa-btn" class="menu-action-btn" type="button">🎓 SBTE SGPA / CGPA Calc</button>
                 <button id="sync-site-btn" class="menu-action-btn" type="button">🔄 Sync kkmmptc.com</button>
                 <button id="ai-img-preset" class="menu-action-btn" type="button">✨ Generate AI Visual</button>
@@ -257,6 +256,45 @@
                 <div style="font-size:11px;color:#94a3b8;text-align:center;margin-top:5px;">
                     Keys: <b>A/D</b> Move • <b>W</b> Jump • <b>S</b> Guard • <b>J</b> Light • <b>K</b> Heavy • <b>L</b> Special • <b>U</b> Summon Stand • <b>I</b> Tandem Super (100% Meter)
                 </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- AURA Arena: Games Hub Modal -->
+    <div id="games-hub-modal" class="chess-modal hidden" role="dialog" aria-modal="true" aria-labelledby="games-hub-title">
+        <div class="chess-card" style="max-width:420px;width:92vw;">
+            <div class="chess-header" style="margin-bottom:12px;">
+                <div>
+                    <h2 id="games-hub-title" style="color:#38bdf8;">🎮 AURA Arena • Games</h2>
+                    <p class="chess-status">Select a mini-game to launch</p>
+                </div>
+                <button id="close-games-hub-btn" class="chess-close-btn" type="button" aria-label="Close Games Menu">✕</button>
+            </div>
+
+            <div style="display:flex;flex-direction:column;gap:10px;">
+                <button id="open-chess-btn" type="button" style="display:flex;align-items:center;justify-content:space-between;background:linear-gradient(135deg,rgba(56,189,248,0.18),rgba(30,41,59,0.9));border:1px solid rgba(56,189,248,0.45);border-radius:12px;padding:12px 14px;color:#f8fafc;cursor:pointer;text-align:left;">
+                    <div>
+                        <div style="font-size:15px;font-weight:800;color:#38bdf8;">♟️ Competitive AI Chess</div>
+                        <div style="font-size:11px;color:#94a3b8;margin-top:2px;">Minimax + Alpha-Beta Engine • 800 to 2400 Elo</div>
+                    </div>
+                    <span style="font-size:16px;color:#38bdf8;">▶</span>
+                </button>
+
+                <button id="open-ludo-btn" type="button" style="display:flex;align-items:center;justify-content:space-between;background:linear-gradient(135deg,rgba(34,197,94,0.18),rgba(30,41,59,0.9));border:1px solid rgba(34,197,94,0.45);border-radius:12px;padding:12px 14px;color:#f8fafc;cursor:pointer;text-align:left;">
+                    <div>
+                        <div style="font-size:15px;font-weight:800;color:#4ade80;">🎲 3D Isometric Ludo</div>
+                        <div style="font-size:11px;color:#94a3b8;margin-top:2px;">3D Spinning Dice • Smart AI & 2P/4P Pass-and-Play</div>
+                    </div>
+                    <span style="font-size:16px;color:#4ade80;">▶</span>
+                </button>
+
+                <button id="open-jojo-btn" type="button" style="display:flex;align-items:center;justify-content:space-between;background:linear-gradient(135deg,rgba(192,132,252,0.22),rgba(30,41,59,0.9));border:1px solid rgba(192,132,252,0.5);border-radius:12px;padding:12px 14px;color:#f8fafc;cursor:pointer;text-align:left;">
+                    <div>
+                        <div style="font-size:15px;font-weight:800;color:#facc15;">ゴ JoJo Stand Kombat (CPS-3)</div>
+                        <div style="font-size:11px;color:#cbd5e1;margin-top:2px;">6 KKMMPTC Stand Users • Stand Summon & Tandem Supers</div>
+                    </div>
+                    <span style="font-size:16px;color:#facc15;">▶</span>
+                </button>
             </div>
         </div>
     </div>

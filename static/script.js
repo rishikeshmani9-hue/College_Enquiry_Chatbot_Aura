@@ -3022,3 +3022,33 @@ chatForm.addEventListener("submit", (e) => {
         selectScreen.classList.remove("hidden");
     });
 })();
+
+
+// AURA Arena Games Hub Controller
+(function () {
+    const openHubBtn = document.getElementById("open-games-btn");
+    const closeHubBtn = document.getElementById("close-games-hub-btn");
+    const hubModal = document.getElementById("games-hub-modal");
+    if (!openHubBtn || !hubModal) return;
+
+    openHubBtn.addEventListener("click", () => {
+        const drawer = document.getElementById("menu-drawer");
+        if (drawer) drawer.classList.add("hidden");
+        hubModal.classList.remove("hidden");
+    });
+
+    if (closeHubBtn) {
+        closeHubBtn.addEventListener("click", () => hubModal.classList.add("hidden"));
+    }
+    hubModal.addEventListener("click", (e) => {
+        if (e.target === hubModal) hubModal.classList.add("hidden");
+    });
+
+    // Close the Games Hub modal automatically when launching Chess, Ludo, or JoJo Kombat
+    ["open-chess-btn", "open-ludo-btn", "open-jojo-btn"].forEach((id) => {
+        const btn = document.getElementById(id);
+        if (btn) {
+            btn.addEventListener("click", () => hubModal.classList.add("hidden"), true);
+        }
+    });
+})();
